@@ -169,20 +169,21 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ---------- Hero ---------- */
-/* Session 14: the hero is sized against the viewport HEIGHT as well as its
-   width, so eyebrow + headline + bio + CTAs + pills fit above the fold on
-   common laptop screens (1280x800, 1440x900, 1536x864) without shrinking
-   on tall monitors. ~420px is everything in the column except the 4-line
-   headline (nav, padding, eyebrow, bio, buttons, pills); the 66px floor keeps
-   the headline from looking small in short browser windows (~700px tall). */
-.hero .pill { letter-spacing: 0.1em; padding: 7px 12px; }
+/* Headline: two lines ("Energy Policy &" / "Regulations Expert.") that fill
+   the text column. Sized from the column width with container units — the
+   longer line is ~6.3em wide, so 15.2cqi just fits it — and capped by the
+   viewport height so eyebrow → pills stay above the fold on short laptop
+   windows. If the stored headline copy changes length, retune 15.2cqi. */
 .hero { position: relative; padding: clamp(28px, 4.5vh, 72px) 0 clamp(64px, 8vw, 104px); overflow: hidden; }
-.hero-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
-.hero h1 { margin-top: 20px; font-family: var(--serif); font-weight: 400; font-size: clamp(66px, min(9.2vw, calc((100vh - 420px) / 3.7)), 124px); line-height: 0.92; letter-spacing: -0.025em; color: var(--ink); }
+.hero .pill { letter-spacing: 0.1em; padding: 7px 12px; }
+.hero-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+.hero-copy { container-type: inline-size; min-width: 0; }
+.hero h1 { margin-top: 20px; font-family: var(--serif); font-weight: 400; font-size: clamp(56px, min(15.2cqi, calc((100vh - 440px) / 1.84)), 132px); line-height: 0.92; letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
+
 /* Instrument Serif italic overhangs to the left (~0.055em), so a line that
    starts with an italic word ("Expert.") sat left of the roman lines above. */
 .hero h1 em { font-style: italic; color: var(--accent-deep); padding-left: 0.055em; }
-.hero-lede { margin-top: clamp(20px, 3vh, 30px); font-size: 18px; line-height: 1.55; color: var(--ink-2); max-width: 46ch; }
+.hero-lede { margin-top: clamp(20px, 3vh, 30px); font-size: 18px; line-height: 1.55; color: var(--ink-2); max-width: 54ch; }
 .hero-meta { margin-top: clamp(20px, 3vh, 30px); display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
 .pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--rule-2); border-radius: 999px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); background: rgba(250,244,234,0.4); }
 .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(201,122,85,0.18); }

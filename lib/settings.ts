@@ -13,7 +13,7 @@ export const SETTING_DEFAULTS = {
 
   // ---- hero ----
   hero_eyebrow: "Deepti Semwal",
-  hero_headline_html: "Energy<br>Policy <em>&</em><br>Regulations<br><em>Expert.</em>",
+  hero_headline_html: "Energy Policy&nbsp;<em>&</em><br>Regulations <em>Expert.</em>",
   hero_bio:
     "I help startups, regulators, and developers navigate India's energy transition — turning tariff orders, carbon markets, and power-sector rules into clear, executable strategy.",
   hero_pill_1: "",

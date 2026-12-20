@@ -8,7 +8,7 @@ export default async function Hero() {
     <header className="hero" id="top">
       <div className="container">
         <div className="hero-grid">
-          <div>
+          <div className="hero-copy">
             <span className="eyebrow reveal">{s.hero_eyebrow}</span>
             <h1
               className="reveal"
