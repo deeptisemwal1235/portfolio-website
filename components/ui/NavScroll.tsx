@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
+// Lives in the root layout, so it stays mounted across client-side
+// navigations. It must re-run on every route change: otherwise the new
+// page's .reveal blocks are never observed and stay invisible (opacity 0).
 export default function NavScroll() {
+  const pathname = usePathname();
   useEffect(() => {
     const nav = document.querySelector(".nav");
     if (!nav) return;
@@ -34,6 +39,6 @@ export default function NavScroll() {
       window.removeEventListener("scroll", onScroll);
       io.disconnect();
     };
-  }, []);
+  }, [pathname]);
   return null;
 }

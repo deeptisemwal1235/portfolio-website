@@ -46,7 +46,7 @@ export async function listPublishedPostsForSitemap(): Promise<{ slug: string; up
 }
 
 export async function getPublishedProjects(): Promise<ProjectRow[]> {
-  const sb = createSupabaseServerClient();
+  const sb = anonClient();
   // display_order first (nullsFirst:false so unranked rows fall to the bottom),
   // then year desc, then created_at desc as final tiebreakers.
   const { data, error } = await sb
@@ -64,7 +64,7 @@ export async function getPublishedProjects(): Promise<ProjectRow[]> {
 }
 
 export async function getProjectBySlug(slug: string): Promise<ProjectRow | null> {
-  const sb = createSupabaseServerClient();
+  const sb = anonClient();
   const { data, error } = await sb
     .from("projects")
     .select("*")
@@ -79,7 +79,7 @@ export async function getProjectBySlug(slug: string): Promise<ProjectRow | null>
 }
 
 export async function getPublishedPosts(): Promise<PostRow[]> {
-  const sb = createSupabaseServerClient();
+  const sb = anonClient();
   const { data, error } = await sb
     .from("posts")
     .select("*")
@@ -95,7 +95,7 @@ export async function getPublishedPosts(): Promise<PostRow[]> {
 }
 
 export async function getPostBySlug(slug: string): Promise<PostRow | null> {
-  const sb = createSupabaseServerClient();
+  const sb = anonClient();
   const { data, error } = await sb
     .from("posts")
     .select("*")
