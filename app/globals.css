@@ -703,3 +703,7 @@ section.s.topic-path { padding-top: clamp(40px, 5vw, 72px); }
 .detail-body th, .detail-body td { border: 1px solid var(--rule-2); padding: 10px 14px; text-align: left; vertical-align: top; }
 .detail-body th { background: var(--bg-2); font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; }
 .detail-body td p, .detail-body th p { margin: 0; }
+
+/* Article figures with a real image (charts, maps) rather than the striped placeholder frame. */
+.detail-body figure.figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+.detail-body figure.figure figcaption { line-height: 1.6; }
