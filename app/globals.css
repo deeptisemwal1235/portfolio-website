@@ -172,12 +172,13 @@ a { color: inherit; text-decoration: none; }
 /* Session 14: the hero is sized against the viewport HEIGHT as well as its
    width, so eyebrow + headline + bio + CTAs + pills fit above the fold on
    common laptop screens (1280x800, 1440x900, 1536x864) without shrinking
-   on tall monitors. ~480px is everything in the column except the 4-line
-   headline (nav, padding, eyebrow, bio, buttons, pills). */
+   on tall monitors. ~420px is everything in the column except the 4-line
+   headline (nav, padding, eyebrow, bio, buttons, pills); the 66px floor keeps
+   the headline from looking small in short browser windows (~700px tall). */
 .hero .pill { letter-spacing: 0.1em; padding: 7px 12px; }
 .hero { position: relative; padding: clamp(28px, 4.5vh, 72px) 0 clamp(64px, 8vw, 104px); overflow: hidden; }
 .hero-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
-.hero h1 { margin-top: 20px; font-family: var(--serif); font-weight: 400; font-size: clamp(56px, min(9.2vw, calc((100vh - 480px) / 3.7)), 124px); line-height: 0.92; letter-spacing: -0.025em; color: var(--ink); }
+.hero h1 { margin-top: 20px; font-family: var(--serif); font-weight: 400; font-size: clamp(66px, min(9.2vw, calc((100vh - 420px) / 3.7)), 124px); line-height: 0.92; letter-spacing: -0.025em; color: var(--ink); }
 /* Instrument Serif italic overhangs to the left (~0.055em), so a line that
    starts with an italic word ("Expert.") sat left of the roman lines above. */
 .hero h1 em { font-style: italic; color: var(--accent-deep); padding-left: 0.055em; }
