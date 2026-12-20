@@ -14,3 +14,4 @@ energy-policy-expert-portfolio-website/
 
 # Claude Code local settings
 .claude/
+*.tsbuildinfo
