@@ -964,3 +964,9 @@ Left for the user: the About page still has placeholder copy ("Add your certific
 - **Two-line headline:** the stored `hero_headline_html` forced a break after every word (`Energy<br>Policy &<br>Regulations<br>Expert.`), so the headline was a narrow stack with half the column empty. It is now `Energy Policy&nbsp;<em>&</em><br>Regulations <em>Expert.</em>` (in Supabase and `SETTING_DEFAULTS`). The left column (`.hero-copy`) is a size container, and the headline is `clamp(56px, min(15.2cqi, (100vh − 440px) / 1.84), 132px)`, so "Regulations Expert." spans the column (≈102px at 1440 wide). The grid is now `1.8fr 1fr` and the bio is up to 54ch. On phones it still wraps to four lines (Energy / Policy & / Regulations / Expert.); the `&nbsp;` keeps "&" from wrapping onto a line by itself. If the headline copy changes length, retune `15.2cqi`.
 
 Verified: `npx tsc --noEmit` clean, `npm run build` green.
+
+### Session 15 — 2026-12-20 — Blank home after logo click + cache fix
+
+- **Blank home after clicking the logo:** `components/ui/NavScroll.tsx` lives in the root layout and only observed `.reveal` blocks on first mount. The logo is a Next `<Link>` (client-side navigation), so arriving at `/` from another page left all 37 reveal blocks at opacity 0. The effect now re-runs on `usePathname()` changes.
+- **Pages were rendered on every request:** `getPublishedProjects`, `getProjectBySlug`, `getPublishedPosts` and `getPostBySlug` in `lib/db.ts` used the cookie-reading Supabase client, which made `/`, every article and every project page dynamic (`cache-control: no-store`, 1.5–2s to first byte). They only read published rows, so they now use the cookie-free `anonClient()`. `/` builds as static (○) and live pages return `x-vercel-cache: HIT`. Keep public fetchers on `anonClient()`; only admin code should touch `createSupabaseServerClient()`.
+
