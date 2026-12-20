@@ -9,6 +9,8 @@ import { calcReadTime } from "@/lib/utils";
 import { sanitizeHtml } from "@/lib/sanitize";
 import RichTextEditor from "./RichTextEditor";
 import ImageUpload from "./ImageUpload";
+import { FORMATS, LEVELS } from "@/lib/learning";
+import type { TopicRow } from "@/lib/types";
 
 type Mode = "create" | "edit";
 type Kind = "projects" | "posts";
@@ -26,6 +28,10 @@ type Initial = {
   read_time: string;
   published_at?: string | null;
   published: boolean;
+  // Posts only (learning hub)
+  format?: string;
+  level?: string;
+  topic_ids?: string[];
 };
 
 export default function ContentEditor({
@@ -33,11 +39,13 @@ export default function ContentEditor({
   kind,
   initial,
   knownTags = [],
+  topics = [],
 }: {
   mode: Mode;
   kind: Kind;
   initial: Initial;
   knownTags?: string[];
+  topics?: TopicRow[];
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -142,6 +150,13 @@ export default function ContentEditor({
     update("tags", next);
   }
 
+  function toggleTopic(id: string) {
+    setForm((s) => {
+      const cur = s.topic_ids ?? [];
+      return { ...s, topic_ids: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] };
+    });
+  }
+
   function update<K extends keyof Initial>(key: K, value: Initial[K]) {
     setForm((s) => ({ ...s, [key]: value }));
   }
@@ -193,15 +208,48 @@ export default function ContentEditor({
         published: form.published,
       };
       if (kind === "projects") row.year = form.year ?? null;
-      if (kind === "posts") row.published_at = form.published_at || (form.published ? new Date().toISOString() : null);
+      if (kind === "posts") {
+        row.published_at = form.published_at || (form.published ? new Date().toISOString() : null);
+        // format / level / topics only exist once migration 0010 has run;
+        // `topics` is empty before then, so older databases keep saving.
+        if (topics.length > 0) {
+          row.format = form.format || null;
+          row.level = form.level || null;
+        }
+      }
 
-      const { error } = mode === "create"
-        ? await sb.from(kind).insert(row)
-        : await sb.from(kind).update(row).eq("id", form.id!);
+      const res = mode === "create"
+        ? await sb.from(kind).insert(row).select("id").single()
+        : await sb.from(kind).update(row).eq("id", form.id!).select("id").single();
 
-      if (error) {
-        toast.error(error.message);
+      if (res.error) {
+        toast.error(res.error.message);
         return;
+      }
+
+      // Sync the article's topics. New links go to the end of that topic's
+      // learning path; existing links keep their position.
+      if (kind === "posts" && topics.length > 0) {
+        const postId = res.data.id as string;
+        const wanted = form.topic_ids ?? [];
+        const { data: existing, error: exErr } = await sb
+          .from("post_topics").select("topic_id").eq("post_id", postId);
+        if (exErr) { toast.error(`Saved, but topics failed: ${exErr.message}`); return; }
+        const have = (existing ?? []).map((r) => r.topic_id as string);
+        const remove = have.filter((id) => !wanted.includes(id));
+        const add = wanted.filter((id) => !have.includes(id));
+        if (remove.length) {
+          const { error: e } = await sb.from("post_topics").delete().eq("post_id", postId).in("topic_id", remove);
+          if (e) { toast.error(`Saved, but topics failed: ${e.message}`); return; }
+        }
+        for (const topicId of add) {
+          const { data: last } = await sb
+            .from("post_topics").select("position").eq("topic_id", topicId)
+            .order("position", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+          const position = ((last?.position as number | null) ?? 0) + 1;
+          const { error: e } = await sb.from("post_topics").insert({ post_id: postId, topic_id: topicId, position });
+          if (e) { toast.error(`Saved, but topics failed: ${e.message}`); return; }
+        }
       }
       // Mark clean before navigating so beforeunload doesn't prompt.
       savedRef.current = { ...form };
@@ -309,6 +357,55 @@ export default function ContentEditor({
           </div>
         </div>
       </div>
+
+      {kind === "posts" && (
+        <>
+          <div className="row">
+            <div>
+              <label htmlFor="fmt">Format</label>
+              <select id="fmt" value={form.format ?? ""} onChange={(e) => update("format", e.target.value)}>
+                <option value="">— Choose —</option>
+                {FORMATS.map((f) => (
+                  <option key={f.value} value={f.value}>{f.label} — {f.hint}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="lvl">Level</label>
+              <select id="lvl" value={form.level ?? ""} onChange={(e) => update("level", e.target.value)}>
+                <option value="">— Choose —</option>
+                {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+              </select>
+            </div>
+          </div>
+          {topics.length > 0 && (
+            <fieldset className="topic-picker">
+              <legend>Topics — where this article appears</legend>
+              {(["concept", "skill"] as const).map((k) => (
+                <div className="topic-picker-group" key={k}>
+                  <span className="topic-picker-label">{k === "concept" ? "Concepts" : "Skills"}</span>
+                  <div className="topic-picker-options">
+                    {topics.filter((t) => t.kind === k).map((t) => {
+                      const on = (form.topic_ids ?? []).includes(t.id);
+                      return (
+                        <label key={t.id} className={`topic-option${on ? " on" : ""}`}>
+                          <input type="checkbox" checked={on} onChange={() => toggleTopic(t.id)} />
+                          {t.short_name && k === "skill" ? `${t.short_name} · ${t.name}` : t.name}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+              <p className="topic-picker-help">
+                If you tick more than one concept, the one listed first here is the
+                article&apos;s main topic (used for its back link and &ldquo;next in path&rdquo;
+                links). Reorder each topic&apos;s learning path under Topics.
+              </p>
+            </fieldset>
+          )}
+        </>
+      )}
 
       <div>
         <label>Cover image</label>

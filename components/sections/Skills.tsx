@@ -29,7 +29,7 @@ export default async function Skills() {
   }));
 
   return (
-    <section className="s skills" id="skills">
+    <section className="s skills" id="expertise">
       <div className="container">
         <div className="section-head">
           <div>

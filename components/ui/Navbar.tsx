@@ -4,13 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const LINKS = [
-  { href: "#skills", label: "Skills" },
-  { href: "#services", label: "Services" },
-  { href: "#projects", label: "Projects" },
-  { href: "#analysis", label: "Analysis" },
-  // /about is an absolute route — keep it separate from the anchor links
+  // Learning hub pages are real routes; "Work" is an anchor on the home page.
+  { href: "/concepts", label: "Concepts", absolute: true },
+  { href: "/skills", label: "Skills", absolute: true },
+  { href: "/analysis", label: "Articles", absolute: true },
+  { href: "#projects", label: "Work" },
   { href: "/about", label: "About", absolute: true },
-  { href: "#contact", label: "Contact" },
 ];
 
 export default function Navbar({ home = true }: { home?: boolean }) {

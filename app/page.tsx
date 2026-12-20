@@ -1,6 +1,8 @@
 import Navbar from "@/components/ui/Navbar";
 import Hero from "@/components/sections/Hero";
 import Skills from "@/components/sections/Skills";
+import LearnConcepts from "@/components/sections/LearnConcepts";
+import LearnSkills from "@/components/sections/LearnSkills";
 import Services from "@/components/sections/Services";
 import Testimonials from "@/components/sections/Testimonials";
 import Projects from "@/components/sections/Projects";
@@ -28,11 +30,13 @@ export default async function HomePage() {
       <Navbar />
       <main id="main">
       <Hero />
+      <LearnConcepts />
+      <LearnSkills />
+      <Analysis />
       <Skills />
       <Services />
       <Testimonials />
       <Projects />
-      <Analysis />
       <Contact />
       </main>
       <Footer />

@@ -1,13 +1,15 @@
 import type { MetadataRoute } from "next";
-import { listPublishedProjectsForSitemap, listPublishedPostsForSitemap } from "@/lib/db";
+import { listPublishedProjectsForSitemap, listPublishedPostsForSitemap, listTopics } from "@/lib/db";
+import { topicHref } from "@/lib/learning";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://deepti-semwal.vercel.app";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [projects, posts] = await Promise.all([
+  const [projects, posts, topics] = await Promise.all([
     listPublishedProjectsForSitemap(),
     listPublishedPostsForSitemap(),
+    listTopics(),
   ]);
   const now = new Date();
 
@@ -16,7 +18,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${SITE_URL}/projects`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${SITE_URL}/analysis`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${SITE_URL}/concepts`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/skills`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
   ];
+
+  const topicRoutes: MetadataRoute.Sitemap = topics.map((t) => ({
+    url: `${SITE_URL}${topicHref(t)}`,
+    lastModified: t.updated_at ? new Date(t.updated_at) : now,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
 
   const projectRoutes: MetadataRoute.Sitemap = projects.map((p) => ({
     url: `${SITE_URL}/projects/${p.slug}`,
@@ -32,5 +43,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...homeAnchors, ...projectRoutes, ...postRoutes];
+  return [...homeAnchors, ...topicRoutes, ...projectRoutes, ...postRoutes];
 }

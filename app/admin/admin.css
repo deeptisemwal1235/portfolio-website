@@ -244,3 +244,21 @@
   font-family: var(--sans); font-size: 14px; color: var(--ink);
 }
 .restore-banner .btn-link { margin-left: 8px; }
+
+/* ---- Learning hub: topic picker + topics admin ---- */
+.topic-picker, .kind-toggle { border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; margin: 0; }
+.topic-picker legend, .kind-toggle legend { font-size: 12px; font-weight: 600; padding: 0 6px; color: var(--ink-2); }
+.topic-picker-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.topic-picker-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
+.topic-picker-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.topic-option { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); font-size: 14px; cursor: pointer; margin: 0; }
+.topic-option.on { border-color: var(--ink); background: var(--bg-2); }
+.topic-option input { margin: 0; }
+.kind-toggle { display: flex; flex-wrap: wrap; gap: 8px; }
+.topic-picker-help { font-size: 13px; color: var(--ink-3); margin: 4px 0 0; }
+.admin-warning { background: #fff4d6; border: 1px solid #e9c46a; padding: 12px 14px; border-radius: 8px; margin-bottom: 18px; }
+.editor-content table { border-collapse: collapse; width: 100%; margin: 14px 0; table-layout: fixed; }
+.editor-content th, .editor-content td { border: 1px solid var(--rule-2); padding: 8px 10px; vertical-align: top; position: relative; }
+.editor-content th { background: var(--bg-2); font-weight: 600; text-align: left; }
+.editor-content .selectedCell::after { content: ""; position: absolute; inset: 0; background: rgba(196,106,90,0.15); pointer-events: none; }
+.editor-content td p, .editor-content th p { margin: 0; }

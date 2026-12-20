@@ -4,7 +4,8 @@ import Image from "next/image";
 import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
 import Link from "next/link";
-import { getPostBySlug, listPublishedPostSlugs, formatPostDate, getRelatedPosts } from "@/lib/db";
+import { getPostBySlug, listPublishedPostSlugs, formatPostDate, getRelatedPosts, getPostTopics, getTopicPath } from "@/lib/db";
+import { formatLabel, levelLabel, topicHref } from "@/lib/learning";
 import ShareButtons from "@/components/ShareButtons";
 import AuthorBio from "@/components/AuthorBio";
 import { thumbClassFor } from "@/lib/svgMap";
@@ -47,7 +48,21 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function AnalysisDetailPage({ params }: { params: { slug: string } }) {
   const [p, settings] = await Promise.all([getPostBySlug(params.slug), getSettings()]);
   if (!p) notFound();
-  const related = await getRelatedPosts({ slug: p.slug, category: p.category, tags: p.tags }, 3);
+  const [related, topics] = await Promise.all([
+    getRelatedPosts({ slug: p.slug, category: p.category, tags: p.tags }, 3),
+    getPostTopics(p.id),
+  ]);
+  // Primary topic = first concept (else first skill). Its learning path gives
+  // the back link and the previous / next article.
+  const primary = topics[0] ?? null;
+  const path = primary ? await getTopicPath(primary.id) : [];
+  const idx = path.findIndex((x) => x.id === p.id);
+  const prev = idx > 0 ? path[idx - 1] : null;
+  const next = idx >= 0 && idx < path.length - 1 ? path[idx + 1] : null;
+  const fmt = formatLabel(p.format);
+  const lvl = levelLabel(p.level);
+  const backHref = primary ? topicHref(primary) : "/analysis";
+  const backLabel = primary ? `← ${primary.name}` : "← All articles";
   const articleUrl = `${SITE_URL}/analysis/${p.slug}`;
 
   const date = formatPostDate(p.published_at);
@@ -69,7 +84,7 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
 
   const crumbs = breadcrumbJsonLd([
     { name: "Home", url: SITE_URL },
-    { name: "Analysis", url: `${SITE_URL}/analysis` },
+    { name: "Articles", url: `${SITE_URL}/analysis` },
     { name: p.title, url: `${SITE_URL}/analysis/${p.slug}` },
   ]);
 
@@ -80,15 +95,27 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
       <Navbar home={false} />
       <header className="detail-hero">
         <div className="container">
-          <a className="back-link" href="/#analysis">← Back to analysis</a>
+          <Link className="back-link" href={backHref}>{backLabel}</Link>
           <div className="detail-meta">
-            {p.category && <span className="cat">{p.category}</span>}
+            {fmt ? <span className="cat">{fmt}</span> : p.category && <span className="cat">{p.category}</span>}
+            {lvl && <span>{lvl}</span>}
             {date && <time dateTime={p.published_at ?? p.created_at ?? undefined}>{date}</time>}
             {p.read_time && <span>{p.read_time}</span>}
             <span>by Deepti Semwal</span>
           </div>
           <h1>{p.title}.</h1>
           {p.excerpt && <p className="standfirst">{p.excerpt}</p>}
+          {topics.length > 0 && (
+            <nav className="article-topics" aria-label="Topics">
+              <span className="eyebrow">Part of</span>
+              {topics.map((t) => (
+                <Link className="article-topic" href={topicHref(t)} key={t.id}>
+                  {t.kind === "skill" && t.short_name ? t.short_name : t.name}
+                  {t.id === primary?.id && idx >= 0 ? ` · step ${idx + 1} of ${path.length}` : ""}
+                </Link>
+              ))}
+            </nav>
+          )}
           {updated && (
             <p className="updated-note">
               Last updated{" "}
@@ -117,6 +144,24 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
 
       <main className="detail-body">
         <article className="container" dangerouslySetInnerHTML={{ __html: p.content ?? "" }} />
+        {(prev || next) && (
+          <div className="container">
+            <nav className="path-nav" aria-label={`${primary?.name} learning path`}>
+              {prev && (
+                <Link href={`/analysis/${prev.slug}`}>
+                  <span className="pn-label">← Previous in {primary?.name}</span>
+                  <span className="pn-title">{prev.title}</span>
+                </Link>
+              )}
+              {next && (
+                <Link className="pn-next" href={`/analysis/${next.slug}`}>
+                  <span className="pn-label">Next in {primary?.name} →</span>
+                  <span className="pn-title">{next.title}</span>
+                </Link>
+              )}
+            </nav>
+          </div>
+        )}
         <div className="container">
           <ShareButtons url={articleUrl} title={p.title} />
         </div>
@@ -156,7 +201,7 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
               )}
               {p.category && <> · {p.category}</>}
             </div>
-            <a href="/#analysis">← All analysis</a>
+            <Link href={backHref}>{primary ? `← All of ${primary.name}` : "← All articles"}</Link>
           </div>
         </div>
       </main>

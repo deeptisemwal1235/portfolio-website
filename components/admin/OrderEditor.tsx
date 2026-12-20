@@ -11,10 +11,17 @@ export default function OrderEditor({
   rows: initial,
   table = "projects",
   metaLabel,
+  topicId,
+  returnTo = "/admin/dashboard",
+  help,
 }: {
   rows: Row[];
   table?: "projects" | "posts";
   metaLabel?: string;
+  /** When set, saves the learning-path position of each post in this topic. */
+  topicId?: string;
+  returnTo?: string;
+  help?: string;
 }) {
   const router = useRouter();
   const [rows, setRows] = useState(initial);
@@ -65,17 +72,23 @@ export default function OrderEditor({
       // Sequential updates — fine for ~10 items, avoids needing a Postgres
       // function. Each call hits RLS as the authenticated admin user.
       for (let i = 0; i < rows.length; i++) {
-        const { error } = await sb
-          .from(table)
-          .update({ display_order: i + 1 })
-          .eq("id", rows[i]!.id);
+        const { error } = topicId
+          ? await sb
+              .from("post_topics")
+              .update({ position: i + 1 })
+              .eq("post_id", rows[i]!.id)
+              .eq("topic_id", topicId)
+          : await sb
+              .from(table)
+              .update({ display_order: i + 1 })
+              .eq("id", rows[i]!.id);
         if (error) {
           toast.error(`Save failed at "${rows[i]!.title}": ${error.message}`);
           return;
         }
       }
       toast.success("Order saved");
-      router.push("/admin/dashboard");
+      router.push(returnTo);
       router.refresh();
     });
   }
@@ -83,8 +96,8 @@ export default function OrderEditor({
   return (
     <div>
       <p className="subtitle" style={{ marginBottom: 18 }}>
-        Drag rows to reorder, or use ↑ / ↓. This is the order the public projects
-        grid uses (top → bottom maps to the asymmetric 3-card layout).
+        {help ??
+          "Drag rows to reorder, or use ↑ / ↓. This is the order the public projects grid uses (top → bottom maps to the asymmetric 3-card layout)."}
       </p>
       <ul className="order-list">
         {rows.map((r, i) => (
@@ -115,7 +128,7 @@ export default function OrderEditor({
         <button type="button" className="btn-primary-cta" onClick={save} disabled={pending}>
           {pending ? "Saving…" : "Save order"}
         </button>
-        <button type="button" className="btn-link" onClick={() => router.push("/admin/dashboard")}>
+        <button type="button" className="btn-link" onClick={() => router.push(returnTo)}>
           Cancel
         </button>
       </div>

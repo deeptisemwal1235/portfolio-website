@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { ProjectRow, PostRow } from "@/lib/types";
+import type { ProjectRow, PostRow, TopicRow, TopicKind, PathPost } from "@/lib/types";
 
 /**
  * Anonymous client safe to call at build time (generateStaticParams) —
@@ -166,4 +166,106 @@ export function formatPostDate(iso: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
   return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
+
+// ---------------------------------------------------------------------------
+// Learning hub: topics (concepts + skills) and their learning paths.
+// All reads go through the anon client + public RLS, so they work at build
+// time and degrade to empty results if migration 0010 hasn't been applied.
+// ---------------------------------------------------------------------------
+
+export async function listTopics(kind?: TopicKind): Promise<TopicRow[]> {
+  let q = anonClient().from("topics").select("*").eq("published", true);
+  if (kind) q = q.eq("kind", kind);
+  const { data, error } = await q
+    .order("display_order", { ascending: true, nullsFirst: false })
+    .order("name", { ascending: true });
+  if (error) { console.error("[db] listTopics:", error.message); return []; }
+  return (data ?? []) as TopicRow[];
+}
+
+export async function getTopicBySlug(kind: TopicKind, slug: string): Promise<TopicRow | null> {
+  const { data, error } = await anonClient()
+    .from("topics")
+    .select("*")
+    .eq("kind", kind)
+    .eq("slug", slug)
+    .eq("published", true)
+    .maybeSingle();
+  if (error) { console.error("[db] getTopicBySlug:", error.message); return null; }
+  return (data as TopicRow) ?? null;
+}
+
+/** Published articles in a topic, ordered as its learning path. */
+export async function getTopicPath(topicId: string): Promise<PathPost[]> {
+  const { data, error } = await anonClient()
+    .from("post_topics")
+    .select("position, posts!inner(*)")
+    .eq("topic_id", topicId)
+    .eq("posts.published", true);
+  if (error) { console.error("[db] getTopicPath:", error.message); return []; }
+  const rows = (data ?? []) as unknown as { position: number | null; posts: PostRow }[];
+  return rows
+    .map((r) => ({ ...r.posts, position: r.position }))
+    .sort((a, b) => {
+      const pa = a.position ?? Number.MAX_SAFE_INTEGER;
+      const pb = b.position ?? Number.MAX_SAFE_INTEGER;
+      if (pa !== pb) return pa - pb;
+      return (a.published_at ?? a.created_at).localeCompare(b.published_at ?? b.created_at);
+    });
+}
+
+/** topic_id → number of published articles. */
+export async function getTopicArticleCounts(): Promise<Record<string, number>> {
+  const { data, error } = await anonClient()
+    .from("post_topics")
+    .select("topic_id, posts!inner(id)")
+    .eq("posts.published", true);
+  if (error) { console.error("[db] getTopicArticleCounts:", error.message); return {}; }
+  const out: Record<string, number> = {};
+  (data ?? []).forEach((r) => {
+    const id = (r as { topic_id: string }).topic_id;
+    out[id] = (out[id] ?? 0) + 1;
+  });
+  return out;
+}
+
+/** Topics an article belongs to (concepts first), with its position in each. */
+export async function getPostTopics(postId: string): Promise<(TopicRow & { position: number | null })[]> {
+  const { data, error } = await anonClient()
+    .from("post_topics")
+    .select("position, topics!inner(*)")
+    .eq("post_id", postId)
+    .eq("topics.published", true);
+  if (error) { console.error("[db] getPostTopics:", error.message); return []; }
+  const rows = (data ?? []) as unknown as { position: number | null; topics: TopicRow }[];
+  return rows
+    .map((r) => ({ ...r.topics, position: r.position }))
+    .sort((a, b) => {
+      if (a.kind !== b.kind) return a.kind === "concept" ? -1 : 1;
+      return (a.display_order ?? 9999) - (b.display_order ?? 9999);
+    });
+}
+
+export async function listPublishedTopicSlugs(kind: TopicKind): Promise<string[]> {
+  const { data, error } = await anonClient()
+    .from("topics")
+    .select("slug")
+    .eq("kind", kind)
+    .eq("published", true);
+  if (error) { console.error("[db] listPublishedTopicSlugs:", error.message); return []; }
+  return (data ?? []).map((r) => r.slug);
+}
+
+/** Admin: every topic, published or not. Needs an authenticated session. */
+export async function listAllTopicsForAdmin(): Promise<TopicRow[]> {
+  const sb = createSupabaseServerClient();
+  const { data, error } = await sb
+    .from("topics")
+    .select("*")
+    .order("kind", { ascending: true })
+    .order("display_order", { ascending: true, nullsFirst: false })
+    .order("name", { ascending: true });
+  if (error) { console.error("[db] listAllTopicsForAdmin:", error.message); return []; }
+  return (data ?? []) as TopicRow[];
 }

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
-export default function DeleteRowButton({ table, id, label }: { table: "projects" | "posts"; id: string; label: string }) {
+export default function DeleteRowButton({ table, id, label }: { table: "projects" | "posts" | "topics"; id: string; label: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
 

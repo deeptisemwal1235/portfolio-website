@@ -5,6 +5,8 @@ import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
+import { Table, TableRow, TableHeader, TableCell } from "@tiptap/extension-table";
+import { cleanPastedHtml } from "@/lib/cleanPaste";
 import { useEffect, useState } from "react";
 import { uploadImageToStorage } from "@/lib/storage";
 import { toast } from "sonner";
@@ -27,10 +29,27 @@ export default function RichTextEditor({
       Link.configure({ openOnClick: false, HTMLAttributes: { rel: "noopener noreferrer" } }),
       Image,
       Placeholder.configure({ placeholder }),
+      Table.configure({ resizable: false }),
+      TableRow,
+      TableHeader,
+      TableCell,
     ],
     content: value || "",
     immediatelyRender: false,
-    editorProps: { attributes: { class: "editor-content" } },
+    // Re-render on selection changes so toolbar states (and table buttons) update.
+    shouldRerenderOnTransaction: true,
+    editorProps: {
+      attributes: { class: "editor-content" },
+      // Clean up text pasted from Google Docs / Word / Notion.
+      transformPastedHTML: (html) =>
+        cleanPastedHtml(html, {
+          keepImageHost: process.env.NEXT_PUBLIC_SUPABASE_URL,
+          onDroppedImages: (n) =>
+            toast.info(
+              `${n} image${n === 1 ? "" : "s"} couldn't be copied. Use the Image button to add ${n === 1 ? "it" : "them"}.`
+            ),
+        }),
+    },
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
   });
 
@@ -92,6 +111,21 @@ export default function RichTextEditor({
         <button type="button" onClick={() => editor.chain().focus().setHorizontalRule().run()}>HR</button>
         <button type="button" onClick={onLink} className={editor.isActive("link") ? "is-active" : ""}>Link</button>
         <button type="button" onClick={onImage}>Image</button>
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+        >
+          Table
+        </button>
+        {editor.isActive("table") && (
+          <>
+            <button type="button" onClick={() => editor.chain().focus().addRowAfter().run()}>+ Row</button>
+            <button type="button" onClick={() => editor.chain().focus().addColumnAfter().run()}>+ Col</button>
+            <button type="button" onClick={() => editor.chain().focus().deleteRow().run()}>− Row</button>
+            <button type="button" onClick={() => editor.chain().focus().deleteColumn().run()}>− Col</button>
+            <button type="button" onClick={() => editor.chain().focus().deleteTable().run()}>Delete table</button>
+          </>
+        )}
         <button type="button" onClick={() => editor.chain().focus().undo().run()}>Undo</button>
         <button type="button" onClick={() => editor.chain().focus().redo().run()}>Redo</button>
       </div>

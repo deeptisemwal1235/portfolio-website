@@ -898,3 +898,49 @@ Scope: four code-only SEO refinements building on the existing `lib/jsonLd.tsx` 
 - **Canonicals + hreflang** — explicit `alternates.canonical` + `languages` (`en-IN` + `x-default`) added to the home page, `/projects`, and `/analysis` metadata. Detail pages already carried canonicals (Session 6).
 
 Verified: `npm run build` green, all 30 routes intact (14 SSG including the 10 OG cards), middleware 80.7 kB.
+
+### Session 12 — 2026-12-18 — Theme exploration (kept Rose Clay) + push setup
+
+Scope: design exploration and machine setup only. No site code changes, no migrations.
+
+Theme exploration
+- Built a private Claude design canvas, "Portfolio theme explorer" (https://claude.ai/artifact/DSSHciEs2J8nwZcfKaXdcz). It renders the full homepage at desktop (1280) and mobile (390) width in 6 themes: Grid Blueprint (navy + cyan, Space Grotesk / IBM Plex), Solar Noon (warm white + amber, Sora / Inter), Policy Brief (paper + forest green, Source Serif 4 / Source Sans 3), Merit Order (near-black + lime, Inter Tight / JetBrains Mono), Monsoon Teal (teal + coral, Manrope / DM Mono), and the current Rose Clay.
+- **Decision: keep Rose Clay.** The design tokens above stay locked; the canvas is kept only as reference.
+
+Push setup (this checkout only)
+- The site is owned by Deepti's accounts: GitHub `deeptisemwal1235/portfolio-website` (public, `main`), Vercel project `portfolio-website` (Hobby plan, deploys on every push to `main`), Supabase project `brtymmjustqesyworyav`, and Resend.
+- This repo's local `.git/config` (not committed) overrides the GitHub credential helper so that pushes from this folder authenticate as `deeptisemwal1235`, using `gh auth token --user deeptisemwal1235` from the GitHub CLI keyring. The machine's global git config and the GitHub CLI's active account still belong to the maintainer, so their other projects are unaffected. Never run `gh auth switch` to Deepti's account: that changes the active account for every project on the machine.
+- Commits here are authored as `Deepti <deeptisemwal1235@gmail.com>` (repo-local `user.*`). Keep it that way: Vercel Hobby can block deploys of commits by non-owner authors.
+- Verified: Deepti's token has push access; `git push --dry-run origin main` authenticates.
+
+Proposed next (not started): CMS writing upgrades at zero cost — clean paste from Google Docs/Word, tables, image captions, callout/stat blocks, footnotes, a PDF attachment per post, post type (Research / Blog / Note), scheduled publish, client-side image compression, and a weekly GitHub Actions ping so the free Supabase project doesn't pause after 7 idle days. Optional for full no-switch ops: Deepti invites the maintainer to her Supabase org, and/or provides Supabase + Vercel access tokens stored only in `.env.local`.
+
+### Session 13 — 2026-12-20 — Learning hub: Concepts, Skills, learning paths
+
+Scope: the site's goals changed (decided with the user). It is now a **learning hub for India's energy sector with Deepti as the expert**: (1) Deepti publishes her views and research on energy policy and other tech policy (including AI), and (2) readers, especially people preparing for jobs in the field, learn topic by topic. A class/course is out of scope for now. MCQs (knowledge tests) come later. Writing workflow: Deepti drafts in **Google Docs** and pastes into the admin editor.
+
+Data model (migration `0010_topics_learning_hub.sql`, tested idempotent on a local PGlite copy of the schema)
+- `topics` table: `kind` = `concept` (broad topic) | `skill` (key term), `slug`, `name`, `short_name` (e.g. RTM), `summary`, `intro` (HTML), `parent_id` (skill → concept), `display_order`, `published`. Public read when published.
+- `post_topics` join table (`post_id`, `topic_id`, `position`): an article can sit in several topics, with its own step number in each topic's learning path.
+- `posts.format` (explainer | how-to-read | how-to-prepare | insight | research) and `posts.level` (beginner | intermediate | advanced). Labels in `lib/learning.ts`.
+- Seeded 8 concepts (Tariff Orders, ARR, Energy Markets, Policies, Regulations, Renewable Energy, New Energies, AI & Tech Policy) and 4 skills (RTM → Energy Markets, ToD and ToU → Tariff Orders, CUF → Renewable Energy). The 6 existing posts are sorted into topics; DISCOM true-up is an Explainer and the other five are Insights.
+- Home section settings: new `section_concepts_*` and `section_terms_*` keys. The old section eyebrows are renumbered and the hero's primary CTA becomes "Start learning ↗" → `/concepts`, **only where the value is still the shipped default**.
+
+Public site
+- New routes: `/concepts`, `/concepts/[slug]`, `/skills`, `/skills/[slug]` (SSG + ISR 60s, shared `components/learn/TopicPage.tsx`). Each topic page shows its intro, its skills (for a concept) and a numbered learning path (`components/learn/LearningPath.tsx`).
+- Home order: Hero → Concepts → Skills → Latest articles → Expertise (the old capabilities section, id now `#expertise`) → Services → Testimonials → Projects → Contact. The Concepts and Skills sections hide themselves until topics exist.
+- Nav: Concepts · Skills · Articles (`/analysis`) · Work (`#projects`) · About.
+- Article page: format and level in the meta row, "Part of" topic chips with "step N of M", previous / next links within the main topic (the first concept by display order), and a back link to that topic.
+- Sitemap includes `/concepts`, `/skills` and every topic page. Table styles added for article bodies.
+
+Admin
+- `/admin/topics`: concepts and skills tables (article count, shown/hidden, view, learning path, edit, delete). `/admin/topics/new` and `/admin/topics/[id]` use `components/admin/TopicEditor.tsx`. `/admin/topics/[id]/order` reorders a learning path (reuses `OrderEditor` with `topicId`).
+- Article editor: Format and Level selects and a Topics picker (concept and skill checkboxes). New links go to the end of that topic's path. Format, level and topics are only sent once topics exist, so saving keeps working before the migration is applied.
+- Settings: the "Section heads" tab has the new Concepts and Skills heads; the old Skills tab is renamed "Expertise (6)".
+- Editor: clean paste from Google Docs, Word and Notion (`lib/cleanPaste.ts`: unwraps the Docs wrapper, keeps bold/italic, H1→H2 and H4–6→H3, unwraps Google redirect links, strips styles, drops external images with a toast asking for re-upload) and tables (`@tiptap/extension-table`, toolbar Table, ± Row, ± Col, Delete table). The sanitizer now allows `colgroup` / `col`.
+
+Verified: `npx tsc --noEmit` clean; `npm run build` green; local `next start` returns 200 for `/`, `/concepts`, `/skills`, `/analysis`, an article, `/admin` and the sitemap. Before the migration, topic pages return 404 and the home Concepts and Skills sections are hidden, as designed.
+
+Migration to apply (Supabase SQL editor, Deepti's project): `0010_topics_learning_hub.sql`. Apply it **before** deploying this code.
+
+Next: MCQ knowledge tests per topic (question bank table, no login); optional glossary hover-cards for skill terms inside articles.

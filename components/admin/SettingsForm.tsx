@@ -41,10 +41,10 @@ const TABS: Tab[] = [
   },
   {
     id: "skills",
-    label: "Skills (6)",
+    label: "Expertise (6)",
     fields: [1, 2, 3, 4, 5, 6].flatMap((n) => [
-      { key: `skill_${n}_title` as SettingKey, label: `Skill ${n} — title`, type: "text" as const },
-      { key: `skill_${n}_desc` as SettingKey, label: `Skill ${n} — description`, type: "textarea" as const },
+      { key: `skill_${n}_title` as SettingKey, label: `Expertise ${n} — title`, type: "text" as const },
+      { key: `skill_${n}_desc` as SettingKey, label: `Expertise ${n} — description`, type: "textarea" as const },
     ]),
   },
   {
@@ -59,9 +59,15 @@ const TABS: Tab[] = [
     id: "sections",
     label: "Section heads",
     fields: [
-      { key: "section_skills_eyebrow", label: "Skills eyebrow", type: "text" },
-      { key: "section_skills_title_html", label: "Skills title (HTML)", type: "text" },
-      { key: "section_skills_lede", label: "Skills lede", type: "textarea" },
+      { key: "section_concepts_eyebrow", label: "Concepts eyebrow", type: "text" },
+      { key: "section_concepts_title_html", label: "Concepts title (HTML)", type: "text" },
+      { key: "section_concepts_lede", label: "Concepts lede", type: "textarea" },
+      { key: "section_terms_eyebrow", label: "Skills (key terms) eyebrow", type: "text" },
+      { key: "section_terms_title_html", label: "Skills (key terms) title (HTML)", type: "text" },
+      { key: "section_terms_lede", label: "Skills (key terms) lede", type: "textarea" },
+      { key: "section_skills_eyebrow", label: "Expertise eyebrow", type: "text" },
+      { key: "section_skills_title_html", label: "Expertise title (HTML)", type: "text" },
+      { key: "section_skills_lede", label: "Expertise lede", type: "textarea" },
       { key: "section_services_eyebrow", label: "Services eyebrow", type: "text" },
       { key: "section_services_title_html", label: "Services title (HTML)", type: "text" },
       { key: "section_services_lede", label: "Services lede", type: "textarea" },

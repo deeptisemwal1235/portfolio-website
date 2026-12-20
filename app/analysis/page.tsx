@@ -10,7 +10,7 @@ export const revalidate = 60;
 const ANALYSIS_URL = `${SITE_URL}/analysis`;
 
 export const metadata: Metadata = {
-  title: "Analysis · Deepti Semwal",
+  title: "Articles · Deepti Semwal",
   description: "Short reads on India's energy sector — tariff moves, market design, carbon, hydrogen, and biofuels.",
   alternates: {
     canonical: ANALYSIS_URL,
@@ -26,9 +26,9 @@ export default async function AnalysisIndex() {
       <Navbar home={false} />
       <header className="index-hero">
         <div className="container">
-          <span className="eyebrow">§ All analysis</span>
+          <span className="eyebrow">§ All articles</span>
           <h1 className="display">
-            Every <em>analysis</em>.
+            Every <em>article</em>.
           </h1>
           <p className="lede">
             Short reads on India&apos;s energy sector — tariff moves, market design, and what new
