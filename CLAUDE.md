@@ -944,3 +944,18 @@ Verified: `npx tsc --noEmit` clean; `npm run build` green; local `next start` re
 Migration to apply (Supabase SQL editor, Deepti's project): `0010_topics_learning_hub.sql`. Apply it **before** deploying this code.
 
 Next: MCQ knowledge tests per topic (question bank table, no login); optional glossary hover-cards for skill terms inside articles.
+
+### Session 14 — 2026-12-20 — UI readability pass
+
+Scope: layout and readability only (Rose Clay palette and fonts unchanged, no stored copy changed). Checked every public page at 1280×800, 1440×900, 1536×864, 1600×900, 1920×1080 and 390px mobile on a local production build. No migrations.
+
+- **Hero fits above the fold.** The headline was a fixed `clamp(56px, 10vw, 132px)`, so on a ~900px-tall laptop "Expert." and the bio and CTAs fell below the fold. `components/sections/Hero.tsx` now puts the bio (`.hero-lede`) and CTAs under the headline, with the pills after them; the right column is only the portrait. In `app/globals.css` the headline size also depends on viewport height (`min(9.2vw, (100vh − 480px) / 3.7)`, capped at 124px), the top padding is height-based (`clamp(28px, 4.5vh, 72px)`, which also removes the empty band under the nav), and the portrait width is capped so its 4:5 height fits under the nav. Grid is now `1.55fr 1fr`, and the hero pills are slightly tighter so they fit on one row. Eyebrow → pills now fit on 1280×800 (86px headline), 1440×900 (113px) and 1536×864 (104px). On mobile the bio and CTAs now come before the portrait, and the eyebrow no longer wraps "2025" onto its own line.
+- **Article body styles no longer leak.** `.detail-body p/h2/h3/ul/li` (17px paragraphs, 22px h3, drop cap on the first `p`) were matching the author bio and the "Related reading" cards too, which gave them drop caps and made the author name small. These rules are now scoped with `:where(.detail-body > article, .topic-intro > .container)`, and the drop cap applies only to `.detail-body > article > p:first-of-type`.
+- **List bullets restored** in article bodies and About prose (Tailwind preflight had set `list-style: none`).
+- **Index and topic pages:** the gap between the hero and the first section on `/concepts`, `/skills`, `/analysis`, `/projects` and topic pages was about 200px (hero bottom padding plus a full section padding). It is now 40–72px. The `.topic-path` padding override never applied because `section.s` outranked it; that is fixed too.
+- **Card text** (concept, skill, expertise and article cards) went from 14px to 15px. The skill-card footer now wraps cleanly instead of breaking "Renewable / Energy" mid-phrase. The skill full name under the abbreviation (e.g. *Time of Day Tariff*) no longer inherits the h1's negative letter-spacing and is at least 22px.
+- **Services on mobile:** the ↗ arrow stays on the title row instead of taking its own row, and the description uses the full width (num column 40px).
+
+Left for the user: the About page still has placeholder copy ("Add your certifications…"), which comes from `site_settings`. Section titles such as "Start with a / concept." wrap onto two lines in the 1fr heading column, which is an editorial choice I left as it is.
+
+Verified: `npx tsc --noEmit` clean, `npm run build` green.

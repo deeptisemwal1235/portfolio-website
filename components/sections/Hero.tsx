@@ -12,9 +12,21 @@ export default async function Hero() {
             <span className="eyebrow reveal">{s.hero_eyebrow}</span>
             <h1
               className="reveal"
-              style={{ marginTop: 22 }}
               dangerouslySetInnerHTML={{ __html: s.hero_headline_html }}
             />
+            <p className="hero-lede reveal">{s.hero_bio}</p>
+            <div className="hero-actions reveal">
+              {s.hero_cta_primary_label && (
+                <a className="btn btn-primary" href={s.hero_cta_primary_href || "#projects"}>
+                  {s.hero_cta_primary_label}
+                </a>
+              )}
+              {s.hero_cta_secondary_label && (
+                <a className="btn btn-ghost" href={s.hero_cta_secondary_href || "#contact"}>
+                  {s.hero_cta_secondary_label}
+                </a>
+              )}
+            </div>
             <div className="hero-meta reveal">
               {s.hero_pill_1 && <PillFromString text={s.hero_pill_1} />}
               {s.hero_pill_2 && <PillFromString text={s.hero_pill_2} />}
@@ -28,21 +40,8 @@ export default async function Hero() {
                 alt="Deepti Semwal"
                 fill
                 priority
-                sizes="(max-width: 640px) 320px, (max-width: 820px) 60vw, 420px"
+                sizes="(max-width: 640px) 320px, (max-width: 820px) 60vw, 440px"
               />
-            </div>
-            <p style={{ marginTop: 28 }}>{s.hero_bio}</p>
-            <div className="hero-actions">
-              {s.hero_cta_primary_label && (
-                <a className="btn btn-primary" href={s.hero_cta_primary_href || "#projects"}>
-                  {s.hero_cta_primary_label}
-                </a>
-              )}
-              {s.hero_cta_secondary_label && (
-                <a className="btn btn-ghost" href={s.hero_cta_secondary_href || "#contact"}>
-                  {s.hero_cta_secondary_label}
-                </a>
-              )}
             </div>
           </aside>
         </div>

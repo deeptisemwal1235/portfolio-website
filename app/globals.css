@@ -169,17 +169,25 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; padding: clamp(60px, 10vw, 120px) 0 clamp(80px, 12vw, 140px); overflow: hidden; }
-.hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
-.hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(56px, 10vw, 132px); line-height: 0.92; letter-spacing: -0.025em; color: var(--ink); }
+/* Session 14: the hero is sized against the viewport HEIGHT as well as its
+   width, so eyebrow + headline + bio + CTAs + pills fit above the fold on
+   common laptop screens (1280x800, 1440x900, 1536x864) without shrinking
+   on tall monitors. ~480px is everything in the column except the 4-line
+   headline (nav, padding, eyebrow, bio, buttons, pills). */
+.hero .pill { letter-spacing: 0.1em; padding: 7px 12px; }
+.hero { position: relative; padding: clamp(28px, 4.5vh, 72px) 0 clamp(64px, 8vw, 104px); overflow: hidden; }
+.hero-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+.hero h1 { margin-top: 20px; font-family: var(--serif); font-weight: 400; font-size: clamp(56px, min(9.2vw, calc((100vh - 480px) / 3.7)), 124px); line-height: 0.92; letter-spacing: -0.025em; color: var(--ink); }
 .hero h1 em { font-style: italic; color: var(--accent-deep); }
-.hero-meta { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.hero-lede { margin-top: clamp(20px, 3vh, 30px); font-size: 18px; line-height: 1.55; color: var(--ink-2); max-width: 46ch; }
+.hero-meta { margin-top: clamp(20px, 3vh, 30px); display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
 .pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--rule-2); border-radius: 999px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); background: rgba(250,244,234,0.4); }
 .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(201,122,85,0.18); }
 
-.hero-aside { padding-bottom: 12px; max-width: 420px; }
-.hero-aside p { font-size: 17px; color: var(--ink-2); line-height: 1.55; }
-.hero-actions { margin-top: 28px; display: flex; gap: 14px; flex-wrap: wrap; }
+/* Portrait keeps its 4:5 ratio but its width is capped so its height never
+   exceeds the space under the nav. */
+.hero-aside { width: 100%; max-width: min(440px, calc((100vh - 190px) * 0.8)); justify-self: end; }
+.hero-actions { margin-top: clamp(22px, 3.2vh, 32px); display: flex; gap: 14px; flex-wrap: wrap; }
 .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 999px; font-size: 14px; font-weight: 500; transition: transform .2s ease, background .2s ease, color .2s ease, border-color .2s ease; cursor: pointer; border: 1px solid transparent; background: transparent; font-family: var(--sans); }
 .btn-primary { background: var(--ink); color: var(--paper); }
 .btn-primary:hover { background: var(--accent-deep); transform: translateY(-2px); }
@@ -206,7 +214,7 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
 .section-head h2 em { font-style: italic; color: var(--accent-deep); }
 .section-head .lede { font-size: 17px; color: var(--ink-2); max-width: 56ch; }
 .section-num { font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); display: block; margin-bottom: 14px; }
-@media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } .hero-aside { padding-bottom: 0; } .section-head { grid-template-columns: 1fr; } }
+@media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } .hero-aside { max-width: 420px; justify-self: start; } .hero h1 { font-size: clamp(56px, 11vw, 96px); } .section-head { grid-template-columns: 1fr; } }
 
 /* ---------- Mobile-only polish ---------- */
 @media (max-width: 640px) {
@@ -218,6 +226,8 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
     overflow-wrap: anywhere;
     hyphens: manual;
   }
+  .hero .eyebrow { display: block; font-size: 10.5px; letter-spacing: 0.16em; line-height: 1.7; }
+  .hero-lede { font-size: 16px; }
   .hero-aside { max-width: none; }
   .hero-portrait { max-width: 320px; margin: 0 auto; aspect-ratio: 1 / 1.15; }
   .hero-meta { gap: 10px; }
@@ -238,7 +248,7 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
   .service { padding: 28px 0; gap: 18px; grid-template-columns: 48px 1fr auto; }
   .service-num { padding-top: 6px; }
   .service-title { font-size: 26px; }
-  .service-desc { font-size: 14px; padding-top: 6px; }
+  .service-desc { font-size: 15px; padding-top: 0; }
   .service-arr { font-size: 22px; padding-top: 6px; }
 
   .project-title { font-size: 22px; max-width: none; }
@@ -258,9 +268,9 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
   .detail-meta { gap: 12px 18px; }
   .detail-banner { margin: 32px 0; aspect-ratio: 16 / 10; }
   .detail-body { padding: 8px 0 64px; }
-  .detail-body p { font-size: 16px; }
-  .detail-body ul, .detail-body ol { font-size: 16px; }
-  .detail-body p:first-of-type::first-letter {
+  :where(.detail-body > article, .topic-intro > .container) p { font-size: 16px; }
+  :where(.detail-body > article, .topic-intro > .container) :is(ul, ol) { font-size: 16px; }
+  .detail-body > article > p:first-of-type::first-letter {
     font-size: 3em;
     padding: 4px 8px 0 0;
   }
@@ -281,7 +291,7 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
 .skill:hover { background: var(--paper); }
 .skill .skill-num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--ink-3); }
 .skill h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; margin-top: 50px; }
-.skill p { margin-top: 14px; font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+.skill p { margin-top: 14px; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
 .skill .glyph { position: absolute; top: 28px; right: 28px; width: 28px; height: 28px; color: var(--accent-deep); }
 @media (max-width: 880px) { .skills-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 540px) { .skills-grid { grid-template-columns: 1fr; } }
@@ -295,7 +305,8 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
 .service-title { font-family: var(--serif); font-size: clamp(28px, 3.4vw, 44px); line-height: 1.05; letter-spacing: -0.01em; color: var(--ink); }
 .service-desc { font-size: 16px; color: var(--ink-2); line-height: 1.55; padding-top: 10px; }
 .service-arr { font-size: 28px; color: var(--ink-2); transition: transform .25s ease, color .25s ease; padding-top: 10px; }
-@media (max-width: 820px) { .service { grid-template-columns: 60px 1fr auto; } .service-desc { grid-column: 2 / 4; padding-top: 0; } }
+@media (max-width: 820px) { .service { grid-template-columns: 60px 1fr auto; row-gap: 12px; } .service-arr { grid-column: 3; grid-row: 1; } .service-desc { grid-column: 2 / 4; grid-row: 2; padding-top: 0; } }
+@media (max-width: 640px) { .service { grid-template-columns: 40px 1fr auto; column-gap: 14px; } }
 
 /* ---------- Projects ---------- */
 .projects { background: var(--bg-2); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
@@ -327,7 +338,7 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
 .article-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
 .article-meta .cat { color: var(--accent-deep); }
 .article h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.1; letter-spacing: -0.005em; margin-top: 20px; color: var(--ink); }
-.article p { margin-top: 14px; font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+.article p { margin-top: 14px; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
 .article .read { margin-top: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
 .article:hover .read { color: var(--accent-deep); }
 .article:hover .read .arr { transform: translate(3px, -3px); }
@@ -458,13 +469,19 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
 
 .detail-body { padding: 20px 0 100px; }
 .detail-body article { display: grid; grid-template-columns: minmax(0, 720px); justify-content: center; }
-.detail-body h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: -0.01em; margin: 48px 0 18px; }
-.detail-body h3 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 36px 0 12px; }
-.detail-body p { font-size: 17px; line-height: 1.65; color: var(--ink); margin-bottom: 18px; }
-.detail-body p:first-of-type::first-letter { font-family: var(--serif); font-size: 4.4em; float: left; line-height: 0.9; padding: 6px 12px 0 0; color: var(--accent-deep); }
-.detail-body ul, .detail-body ol { margin: 8px 0 24px 22px; font-size: 17px; line-height: 1.65; }
-.detail-body li { margin-bottom: 8px; }
-.detail-body li::marker { color: var(--accent-deep); }
+/* Session 14: body typography is scoped to the article (and topic intro) so it
+   no longer leaks into the author bio, related-reading cards and path nav. */
+:where(.detail-body > article, .topic-intro > .container) h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: -0.01em; margin: 48px 0 18px; }
+:where(.detail-body > article, .topic-intro > .container) h3 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin: 36px 0 12px; }
+:where(.detail-body > article, .topic-intro > .container) p { font-size: 17px; line-height: 1.65; color: var(--ink); margin-bottom: 18px; }
+.detail-body > article > p:first-of-type::first-letter { font-family: var(--serif); font-size: 4.4em; float: left; line-height: 0.9; padding: 6px 12px 0 0; color: var(--accent-deep); }
+:where(.detail-body > article, .topic-intro > .container) :is(ul, ol) { margin: 8px 0 24px 22px; font-size: 17px; line-height: 1.65; }
+:where(.detail-body > article, .topic-intro > .container) li { margin-bottom: 8px; }
+/* Tailwind's preflight sets list-style: none; restore bullets/numbers in
+   long-form content so lists read as lists, not indented paragraphs. */
+:where(.detail-body > article, .topic-intro > .container) ul { list-style: disc; }
+:where(.detail-body > article, .topic-intro > .container) ol { list-style: decimal; }
+:where(.detail-body > article, .topic-intro > .container) li::marker { color: var(--accent-deep); }
 
 .callout { margin: 36px 0; padding: 28px 32px; background: var(--bg-2); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; font-family: var(--serif); font-style: italic; font-size: 22px; line-height: 1.4; color: var(--ink); }
 
@@ -556,6 +573,8 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
 .prose-block p { font-size: 17px; margin-bottom: 16px; color: var(--ink); }
 .prose-block ul, .prose-block ol { margin: 4px 0 20px 22px; font-size: 17px; line-height: 1.65; }
 .prose-block li { margin-bottom: 8px; }
+.prose-block ul { list-style: disc; }
+.prose-block ol { list-style: decimal; }
 .prose-block li::marker { color: var(--accent-deep); }
 .prose-block a { color: var(--accent-deep); border-bottom: 1px solid var(--accent-soft); }
 .prose-block strong { color: var(--ink); }
@@ -600,6 +619,10 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
 }
 .index-hero h1 em { font-style: italic; color: var(--accent-deep); }
 .index-hero .lede { margin-top: 24px; max-width: 60ch; font-size: 17px; color: var(--ink-2); }
+/* Session 14: the first section after an index/topic hero doesn't need the
+   full 140px section padding on top of the hero's own bottom padding. */
+.index-hero + section.s,
+.index-hero + main > section.s:first-child { padding-top: clamp(40px, 5vw, 72px); }
 .index-cat-heading {
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em;
   text-transform: uppercase; color: var(--ink-3);
@@ -615,7 +638,7 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
 .topic-card:hover { background: var(--accent-glow); }
 .topic-card-num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--ink-3); }
 .topic-card h3 { font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.05; letter-spacing: -0.01em; color: var(--ink); }
-.topic-card p { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.topic-card p { font-size: 15px; line-height: 1.55; color: var(--ink-2); }
 .topic-card-foot { margin-top: auto; padding-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .topic-card-count { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-deep); }
 .topic-card-skills { display: inline-flex; flex-wrap: wrap; gap: 6px; }
@@ -630,18 +653,19 @@ a.term-chip:hover { background: var(--accent-deep); }
 .term-card:hover { transform: translateY(-4px); border-color: var(--rule-2); box-shadow: 0 18px 40px -24px rgba(47,29,26,0.35); }
 .term-abbr { font-family: var(--serif); font-size: 56px; line-height: 0.95; letter-spacing: -0.02em; color: var(--accent-deep); }
 .term-name { font-family: var(--serif); font-size: 22px; line-height: 1.15; color: var(--ink); }
-.term-card p { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
-.term-foot { margin-top: auto; padding-top: 16px; display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
+.term-card p { font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.term-foot { margin-top: auto; padding-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
 .term-card:hover .term-foot { color: var(--accent-deep); }
+.term-foot > * { white-space: nowrap; }
 @media (max-width: 1080px) { .term-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .term-grid { grid-template-columns: 1fr; } }
 
 .topic-hero .eyebrow a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
-.topic-fullname { display: block; font-size: 0.42em; line-height: 1.1; margin-top: 12px; color: var(--ink-2); font-style: italic; }
+.topic-fullname { display: block; font-size: max(22px, 0.42em); letter-spacing: 0; line-height: 1.1; margin-top: 12px; color: var(--ink-2); font-style: italic; }
 .topic-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px; }
 .topic-chips .eyebrow { margin: 0 8px 0 0; }
 .topic-intro { padding-top: 8px; }
-.topic-path { padding-top: clamp(48px, 7vw, 88px); }
+section.s.topic-path { padding-top: clamp(40px, 5vw, 72px); }
 .path-head { margin-bottom: 36px; }
 .path-head .eyebrow { display: block; margin-bottom: 12px; }
 .path-head h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 5vw, 60px); line-height: 1; letter-spacing: -0.02em; }
