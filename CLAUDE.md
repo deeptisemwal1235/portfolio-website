@@ -958,4 +958,7 @@ Scope: layout and readability only (Rose Clay palette and fonts unchanged, no st
 
 Left for the user: the About page still has placeholder copy ("Add your certifications…"), which comes from `site_settings`. Section titles such as "Start with a / concept." wrap onto two lines in the 1fr heading column, which is an editorial choice I left as it is.
 
+- **About page from LinkedIn (content only, stored in Supabase):** `about_*` settings rewritten from Deepti's LinkedIn profile: intro, experience (GPRD research intern, KPCSD SDG reports, operations associate, Siemens and THDC internships), four projects, education (Master's at IIT Gandhinagar, Dec 2023 – Dec 2025; Bachelor's in Electrical Engineering) and all certifications. The rest of the site (Noida, "M.Tech" in the author bio, consultant framing) was left unchanged at the user's request.
+- **Hero tidy-up:** eyebrow is now just "Deepti Semwal" and the "Available for consultation" pill is removed. Both are set in Supabase and in `SETTING_DEFAULTS`, because `getSettings()` falls back to the default when a stored value is empty. The italic "Expert." line used to sit ~6px left of the roman lines (Instrument Serif italic overhang), so `.hero h1 em` gets `padding-left: 0.055em`.
+
 Verified: `npx tsc --noEmit` clean, `npm run build` green.

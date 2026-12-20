@@ -12,11 +12,11 @@ export const SETTING_DEFAULTS = {
   social_github_url: "",
 
   // ---- hero ----
-  hero_eyebrow: "Deepti Semwal · est. portfolio 2025",
+  hero_eyebrow: "Deepti Semwal",
   hero_headline_html: "Energy<br>Policy <em>&</em><br>Regulations<br><em>Expert.</em>",
   hero_bio:
     "I help startups, regulators, and developers navigate India's energy transition — turning tariff orders, carbon markets, and power-sector rules into clear, executable strategy.",
-  hero_pill_1: "● Available for consultation",
+  hero_pill_1: "",
   hero_pill_2: "Masters · IIT Gandhinagar",
   hero_pill_3: "Noida, India",
   hero_cta_primary_label: "Start learning ↗",
