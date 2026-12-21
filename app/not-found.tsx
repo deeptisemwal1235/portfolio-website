@@ -23,7 +23,7 @@ export default function NotFound() {
           </p>
           <div className="notfound-actions">
             <Link className="btn btn-primary" href="/">Back to home <span className="arr">↗</span></Link>
-            <Link className="btn btn-ghost" href="/#contact">Tell me about the broken link</Link>
+            <Link className="btn btn-ghost" href="/about#contact">Tell me about the broken link</Link>
           </div>
         </div>
       </main>

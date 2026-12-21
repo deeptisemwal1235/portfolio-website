@@ -28,7 +28,7 @@ export default function AuthorBio({ settings }: { settings: Settings }) {
         </p>
         <div className="author-bio-links">
           <Link href="/about">About →</Link>
-          <Link href="/#contact">Get in touch ↗</Link>
+          <Link href="/about#contact">Get in touch ↗</Link>
           {settings.social_linkedin_url && (
             <a href={settings.social_linkedin_url} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
           )}

@@ -974,3 +974,13 @@ Verified: `npx tsc --noEmit` clean, `npm run build` green.
   - sonner loads on demand: public code calls `notify()` from `lib/toast.ts` (dynamic import), and `components/LazyToaster.tsx` mounts the public `<Toaster>` after hydration. Admin keeps its eager Toaster and direct `toast` imports. First-load JS: home 113 → 104 kB, articles 113 → 103 kB.
   - Tried and rejected: `preload: false` on JetBrains Mono (the font swap caused a 0.23 CLS on the hero now that it is visible immediately), and `content-visibility: auto` on sections (no measurable gain, and `/#contact` landed about 240px off).
 
+
+### Session 17 — 2026-12-21 — Learning-first homepage
+
+Scope: the homepage now teaches first and showcases expertise; consulting and personal details moved to `/about`. No migrations. New copy was written to `site_settings` (so it stays editable) and mirrored in `SETTING_DEFAULTS`.
+
+- **Hero:** portrait removed. Copy is "Understand India's energy sector." with a learner-focused bio, pills (Free to read · Beginner to advanced · Research-backed) and CTAs "Start learning" → `/concepts` and "Browse articles" → `/analysis`. The right column is a "where to begin" panel (`.hero-panel`): the newest published article as a feature card, plus the first three concepts as numbered links.
+- **Home order:** Hero → Concepts → Skills → Latest articles → Research & projects → Expertise (with an "About Deepti" link). Services, Testimonials and Contact were removed from the home page.
+- **`/about`** now ends with Services ("§ Work with me"), Testimonials (still hidden while empty) and Contact ("Say hello."), and emits the Service JSON-LD. FAQs were rewritten for learners (who it's for, where to start, who writes it, is it free, advisory work).
+- **Navbar CTA:** "Let's Talk" → "Start learning" (`/concepts`). The footer tagline, the site meta description, and the expertise card descriptions were reworded to be about knowledge rather than client work. All `/#contact` links now point to `/about#contact`.
+- Left as is: the article author box (still mentions Noida, M.Tech and client work) and the About page body copy.

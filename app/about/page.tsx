@@ -3,14 +3,17 @@ import Image from "next/image";
 import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
 import { getSettings } from "@/lib/settings";
-import { JsonLd, faqJsonLd } from "@/lib/jsonLd";
+import { JsonLd, faqJsonLd, servicesJsonLd } from "@/lib/jsonLd";
+import Services from "@/components/sections/Services";
+import Testimonials from "@/components/sections/Testimonials";
+import Contact from "@/components/sections/Contact";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "About · Deepti Semwal",
   description:
-    "Deepti Semwal — Energy Policy & Regulations Expert. Bio, experience, education, and certifications.",
+    "About Deepti Semwal, energy policy and regulations researcher: background, education, research work, and how to get in touch.",
 };
 
 export default async function AboutPage() {
@@ -24,6 +27,7 @@ export default async function AboutPage() {
   return (
     <>
       {faqs.length > 0 && <JsonLd data={faqJsonLd(faqs)} />}
+      <JsonLd data={servicesJsonLd(s)} />
       <Navbar home={false} />
 
       <header className="about-hero">
@@ -77,12 +81,17 @@ export default async function AboutPage() {
               a financing model, a tariff strategy — I&apos;d like to hear about it.
             </p>
             <div className="hero-actions" style={{ marginTop: 20 }}>
-              <a className="btn btn-primary" href="/#contact">Send a note ↗</a>
-              <a className="btn btn-ghost" href="/#projects">See selected work</a>
+              <a className="btn btn-primary" href="#contact">Send a note ↗</a>
+              <a className="btn btn-ghost" href="/#projects">See research &amp; projects</a>
             </div>
           </div>
         </div>
       </main>
+
+      {/* Moved here from the home page, which is now learning-first. */}
+      <Services />
+      <Testimonials />
+      <Contact />
 
       <Footer />
     </>

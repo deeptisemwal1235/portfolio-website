@@ -42,7 +42,7 @@ const SUPABASE_ORIGIN = (() => {
 })();
 const TITLE = "Deepti Semwal — Energy Policy & Regulations Expert";
 const DESCRIPTION =
-  "Deepti Semwal — Energy Policy & Regulations Expert. Post-graduate M.Tech, Energy Policy & Regulations, IIT Gandhinagar. Consultation, market analysis, and strategy for the energy transition.";
+  "Learn India's energy sector, one concept at a time: explainers, learning paths and original research on tariff orders, power markets, regulation and renewable energy, by energy policy researcher Deepti Semwal.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

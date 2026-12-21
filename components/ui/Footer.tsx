@@ -23,7 +23,7 @@ export default async function Footer() {
             ))}
           </ul>
         )}
-        <div>Designed with care · Noida → World</div>
+        <div>India’s energy sector, one concept at a time.</div>
       </div>
     </footer>
   );

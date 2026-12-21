@@ -78,7 +78,7 @@ export default function Navbar({ home = true }: { home?: boolean }) {
               </li>
             ))}
           </ul>
-          <a className="nav-cta" href={`${prefix}#contact`}>Let&apos;s Talk →</a>
+          <a className="nav-cta" href="/concepts">Start learning →</a>
 
           <button
             ref={burgerRef}
@@ -114,8 +114,8 @@ export default function Navbar({ home = true }: { home?: boolean }) {
             </li>
           ))}
         </ul>
-        <a className="nav-drawer-cta" href={`${prefix}#contact`} onClick={() => setOpen(false)}>
-          Let&apos;s Talk →
+        <a className="nav-drawer-cta" href="/concepts" onClick={() => setOpen(false)}>
+          Start learning →
         </a>
       </div>
     </>
