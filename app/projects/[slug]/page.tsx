@@ -4,7 +4,7 @@ import Image from "next/image";
 import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
 import { getProjectBySlug, listPublishedProjectSlugs } from "@/lib/db";
-import { thumbClassFor } from "@/lib/svgMap";
+import { PROJECT_THUMB_SVG, thumbClassFor } from "@/lib/svgMap";
 import { JsonLd, articleJsonLd, breadcrumbJsonLd, SITE_URL } from "@/lib/jsonLd";
 import { getSettings } from "@/lib/settings";
 import { isMeaningfullyUpdated, formatLongDate } from "@/lib/utils";
@@ -106,7 +106,7 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
               style={{ objectFit: "cover" }}
             />
           ) : (
-            <span className="scene-label">[ banner image · 21:9 ]</span>
+            <div className="scene" aria-hidden="true">{PROJECT_THUMB_SVG[p.slug]}</div>
           )}
         </div>
       </div>

@@ -62,7 +62,6 @@ export default async function ProjectsIndex() {
                         <div className={`scene ${thumbClass}`}>{svg}</div>
                       )}
                       {p.year !== null && <span className="year">{p.year}</span>}
-                      {!p.cover_image_url && <span className="scene-label">[ project cover ]</span>}
                     </div>
                     <div className="project-meta">
                       <h3 className="project-title">{p.title}</h3>

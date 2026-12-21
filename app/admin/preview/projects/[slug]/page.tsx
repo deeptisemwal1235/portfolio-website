@@ -3,7 +3,7 @@ import Image from "next/image";
 import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
 import { getProjectBySlugForAdmin } from "@/lib/db";
-import { thumbClassFor } from "@/lib/svgMap";
+import { PROJECT_THUMB_SVG, thumbClassFor } from "@/lib/svgMap";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +42,7 @@ export default async function PreviewProjectPage({ params }: { params: { slug: s
               style={{ objectFit: "cover" }}
             />
           ) : (
-            <span className="scene-label">[ banner image · 21:9 ]</span>
+            <div className="scene" aria-hidden="true">{PROJECT_THUMB_SVG[p.slug]}</div>
           )}
         </div>
       </div>

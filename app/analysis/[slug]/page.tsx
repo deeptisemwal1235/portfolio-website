@@ -136,9 +136,7 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
               sizes="(max-width: 1240px) 100vw, 1240px"
               style={{ objectFit: "cover" }}
             />
-          ) : (
-            <span className="scene-label">[ article cover · 21:9 ]</span>
-          )}
+          ) : null}
         </div>
       </div>
 

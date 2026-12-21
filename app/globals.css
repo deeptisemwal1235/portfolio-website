@@ -534,6 +534,9 @@ section.s { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
 .detail-hero .updated-note time { color: var(--ink-2); }
 
 .detail-banner { width: 100%; aspect-ratio: 21/9; border-radius: 4px; margin: 48px 0; position: relative; overflow: hidden; }
+/* Projects without a cover photo show their schematic drawing, larger. */
+.detail-banner .scene { position: absolute; inset: 0; display: grid; place-items: center; padding: clamp(24px, 4vw, 56px); }
+.detail-banner .thumb-svg { width: min(56%, 520px); }
 .detail-banner .scene-label { position: absolute; bottom: 16px; left: 16px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(250,244,234,0.7); }
 
 .detail-body { padding: 20px 0 100px; }

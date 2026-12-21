@@ -42,9 +42,7 @@ export default async function PreviewAnalysisPage({ params }: { params: { slug: 
               sizes="(max-width: 1240px) 100vw, 1240px"
               style={{ objectFit: "cover" }}
             />
-          ) : (
-            <span className="scene-label">[ article cover · 21:9 ]</span>
-          )}
+          ) : null}
         </div>
       </div>
 
