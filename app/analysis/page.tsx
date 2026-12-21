@@ -50,6 +50,8 @@ export default async function AnalysisIndex() {
                 excerpt: p.excerpt,
                 read_time: p.read_time,
                 published_at: p.published_at,
+                format: p.format ?? null,
+                cover_image_url: p.cover_image_url,
               }))}
             />
           )}

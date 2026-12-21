@@ -1,26 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-function formatPostDate(iso: string | null): string {
-  if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric" });
-}
+import ArticleList, { type ArticleListPost } from "@/components/ArticleList";
 
-type Post = {
-  slug: string;
-  title: string;
-  category: string | null;
-  excerpt: string | null;
-  read_time: string | null;
-  published_at: string | null;
-};
-
-export default function AnalysisFilter({ posts }: { posts: Post[] }) {
+export default function AnalysisFilter({ posts }: { posts: ArticleListPost[] }) {
   const categories = useMemo(() => {
-    const set = new Set<string>();
-    posts.forEach((p) => p.category && set.add(p.category));
-    return ["All", ...Array.from(set).sort()];
+    const counts = new Map<string, number>();
+    posts.forEach((p) => p.category && counts.set(p.category, (counts.get(p.category) || 0) + 1));
+    return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
   }, [posts]);
   const [active, setActive] = useState("All");
 
@@ -28,44 +15,26 @@ export default function AnalysisFilter({ posts }: { posts: Post[] }) {
 
   return (
     <>
-      <div className="filter-chips" role="tablist" aria-label="Filter by category">
-        {categories.map((c) => (
-          <button
-            key={c}
-            type="button"
-            role="tab"
-            aria-selected={active === c}
-            className={`filter-chip${active === c ? " active" : ""}`}
-            onClick={() => setActive(c)}
-          >
-            {c}
-            {c !== "All" && (
-              <span className="filter-chip-count">
-                {posts.filter((p) => p.category === c).length}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      {categories.length > 1 && (
+        <div className="filter-chips" role="tablist" aria-label="Filter by category">
+          {[["All", posts.length] as [string, number], ...categories].map(([c, n]) => (
+            <button
+              key={c}
+              type="button"
+              role="tab"
+              aria-selected={active === c}
+              className={`filter-chip${active === c ? " active" : ""}`}
+              onClick={() => setActive(c)}
+            >
+              {c}
+              {n > 1 && <span className="filter-chip-count">{n}</span>}
+            </button>
+          ))}
+        </div>
+      )}
 
-      <div className="analysis-grid">
-        {visible.map((p) => (
-          <Link className="article" href={`/analysis/${p.slug}`} key={p.slug}>
-            <div className="article-meta">
-              <span className="cat">{p.category}</span>
-              <span>
-                {p.published_at && (
-                  <time dateTime={p.published_at}>{formatPostDate(p.published_at)}</time>
-                )}
-                {p.read_time ? ` · ${p.read_time}` : ""}
-              </span>
-            </div>
-            <h3>{p.title}</h3>
-            {p.excerpt && <p>{p.excerpt}</p>}
-            <span className="read">Read article <span className="arr">↗</span></span>
-          </Link>
-        ))}
-      </div>
+      {/* Feature the newest only in the unfiltered view; a filtered view is a plain list. */}
+      <ArticleList posts={visible} featured={active === "All"} />
     </>
   );
 }
