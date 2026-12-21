@@ -48,6 +48,14 @@ const nextConfig = {
     ],
     formats: ["image/avif", "image/webp"],
   },
+  // The GPRD micro-wind research moved from an article to a project, and the
+  // filler project it replaces was retired. Keep old links working.
+  async redirects() {
+    return [
+      { source: "/analysis/micro-wind-gujarat-two-years-wind-data", destination: "/projects/micro-wind-gujarat-two-years-wind-data", permanent: true },
+      { source: "/projects/micro-wind-turbine-cost-benefit-2025", destination: "/projects/micro-wind-gujarat-two-years-wind-data", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

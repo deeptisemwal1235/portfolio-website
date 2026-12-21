@@ -64,12 +64,14 @@ const mppt = h(
 );
 
 export const PROJECT_THUMB_SVG: Record<string, ReactNode> = {
+  "micro-wind-gujarat-two-years-wind-data": wind,
   "micro-wind-turbine-cost-benefit-2025": wind,
   "bess-smart-ev-charging-flexibility-2025": bess,
   "mppt-grey-wolf-optimization-pv-2020": mppt,
 };
 
 export const PROJECT_THUMB_CLASS: Record<string, string> = {
+  "micro-wind-gujarat-two-years-wind-data": "thumb-a",
   "micro-wind-turbine-cost-benefit-2025": "thumb-a",
   "bess-smart-ev-charging-flexibility-2025": "thumb-b",
   "mppt-grey-wolf-optimization-pv-2020": "thumb-c",
