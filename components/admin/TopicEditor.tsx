@@ -1,5 +1,7 @@
 "use client";
 
+import { refreshSite } from "@/lib/refreshSite";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -98,7 +100,8 @@ export default function TopicEditor({
         toast.error(error.message);
         return;
       }
-      toast.success("Saved");
+      await refreshSite();
+      toast.success("Saved — live site updated");
       router.push("/admin/topics");
       router.refresh();
     });

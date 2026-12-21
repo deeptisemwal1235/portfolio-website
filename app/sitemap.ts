@@ -3,7 +3,7 @@ import { listPublishedProjectsForSitemap, listPublishedPostsForSitemap, listTopi
 import { topicHref } from "@/lib/learning";
 
 // Rebuilt hourly so newly published or unpublished pages show up without a redeploy.
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://deepti-semwal.vercel.app";

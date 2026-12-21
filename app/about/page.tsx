@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Navbar from "@/components/ui/Navbar";
@@ -8,7 +9,6 @@ import Services from "@/components/sections/Services";
 import Testimonials from "@/components/sections/Testimonials";
 import Contact from "@/components/sections/Contact";
 
-export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "About · Deepti Semwal",
@@ -82,7 +82,7 @@ export default async function AboutPage() {
             </p>
             <div className="hero-actions" style={{ marginTop: 20 }}>
               <a className="btn btn-primary" href="#contact">Send a note ↗</a>
-              <a className="btn btn-ghost" href="/#projects">See research &amp; projects</a>
+              <Link className="btn btn-ghost" href="/#projects">See research &amp; projects</Link>
             </div>
           </div>
         </div>

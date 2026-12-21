@@ -1,5 +1,7 @@
 "use client";
 
+import { refreshSite } from "@/lib/refreshSite";
+
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -257,7 +259,8 @@ export default function ContentEditor({
       // Clear the local draft now that the server has the canonical copy.
       try { window.localStorage.removeItem(draftKey); } catch {}
       setAutosavedAt(null);
-      toast.success("Saved");
+      await refreshSite();
+      toast.success("Saved — live site updated");
       router.push("/admin/dashboard");
       router.refresh();
     });

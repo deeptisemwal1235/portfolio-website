@@ -3,7 +3,7 @@ import { listPublishedProjectsForSitemap, listPublishedPostsForSitemap } from "@
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://deepti-semwal.vercel.app";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 /**
  * /llms.txt — emerging standard at https://llmstxt.org telling AI crawlers

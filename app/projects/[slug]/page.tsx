@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -11,7 +12,7 @@ import { isMeaningfullyUpdated, formatLongDate } from "@/lib/utils";
 import ShareButtons from "@/components/ShareButtons";
 import AuthorBio from "@/components/AuthorBio";
 
-export const revalidate = 60;
+export const revalidate = 86400; // daily safety net; admin saves refresh pages instantly (app/api/revalidate)
 
 export async function generateStaticParams() {
   const slugs = await listPublishedProjectSlugs();
@@ -76,7 +77,7 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
       <Navbar home={false} />
       <header className="detail-hero">
         <div className="container">
-          <a className="back-link" href="/#projects">← Back to projects</a>
+          <Link className="back-link" href="/#projects">← Back to projects</Link>
           <div className="detail-meta">
             {p.category && <span className="cat">{p.category}</span>}
             {p.year !== null && <time dateTime={String(p.year)}>{p.year}</time>}
@@ -122,7 +123,7 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
         <div className="container">
           <div className="detail-footer">
             <div>{[p.category, p.year].filter(Boolean).join(" · ")}</div>
-            <a href="/#projects">← Back to projects</a>
+            <Link href="/#projects">← Back to projects</Link>
           </div>
         </div>
       </main>

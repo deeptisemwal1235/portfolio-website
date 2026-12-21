@@ -1,5 +1,7 @@
 "use client";
 
+import { refreshSite } from "@/lib/refreshSite";
+
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -18,6 +20,7 @@ export default function DeleteRowButton({ table, id, label }: { table: "projects
         toast.error(error.message);
         return;
       }
+      await refreshSite();
       toast.success("Deleted");
       router.refresh();
     });

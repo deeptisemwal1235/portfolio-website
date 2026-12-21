@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 // Lives in the root layout, so it stays mounted across client-side
@@ -8,6 +8,15 @@ import { usePathname } from "next/navigation";
 // page's .reveal blocks are never observed and stay invisible (opacity 0).
 export default function NavScroll() {
   const pathname = usePathname();
+  const firstPath = useRef(pathname);
+
+  // Fade-ins are for the first page a visitor lands on. After an in-app
+  // navigation, show content straight away: html.no-reveal pins .reveal to its
+  // final state. Layout effect, so it applies before the new page paints.
+  useLayoutEffect(() => {
+    if (pathname !== firstPath.current) document.documentElement.classList.add("no-reveal");
+  }, [pathname]);
+
   useEffect(() => {
     const nav = document.querySelector(".nav");
     if (!nav) return;

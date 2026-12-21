@@ -13,7 +13,7 @@ import { JsonLd, articleJsonLd, breadcrumbJsonLd, SITE_URL } from "@/lib/jsonLd"
 import { getSettings } from "@/lib/settings";
 import { isMeaningfullyUpdated, formatLongDate } from "@/lib/utils";
 
-export const revalidate = 60;
+export const revalidate = 86400; // daily safety net; admin saves refresh pages instantly (app/api/revalidate)
 
 export async function generateStaticParams() {
   const slugs = await listPublishedPostSlugs();

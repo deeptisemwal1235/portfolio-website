@@ -74,11 +74,11 @@ export default function Navbar({ home = true }: { home?: boolean }) {
           <ul className="nav-links">
             {LINKS.map((l) => (
               <li key={l.href}>
-                <a href={l.absolute ? l.href : `${prefix}${l.href}`}>{l.label}</a>
+                <Link href={l.absolute ? l.href : `${prefix}${l.href}`}>{l.label}</Link>
               </li>
             ))}
           </ul>
-          <a className="nav-cta" href="/concepts">Start learning →</a>
+          <Link className="nav-cta" href="/concepts">Start learning →</Link>
 
           <button
             ref={burgerRef}
@@ -108,15 +108,15 @@ export default function Navbar({ home = true }: { home?: boolean }) {
         <ul className="nav-drawer-links">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <a href={l.absolute ? l.href : `${prefix}${l.href}`} onClick={() => setOpen(false)}>
+              <Link href={l.absolute ? l.href : `${prefix}${l.href}`} onClick={() => setOpen(false)}>
                 {l.label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
-        <a className="nav-drawer-cta" href="/concepts" onClick={() => setOpen(false)}>
+        <Link className="nav-drawer-cta" href="/concepts" onClick={() => setOpen(false)}>
           Start learning →
-        </a>
+        </Link>
       </div>
     </>
   );

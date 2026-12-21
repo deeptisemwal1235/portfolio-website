@@ -7,7 +7,7 @@ import { getPublishedProjects } from "@/lib/db";
 import { PROJECT_THUMB_SVG, thumbClassFor } from "@/lib/svgMap";
 import { SITE_URL } from "@/lib/jsonLd";
 
-export const revalidate = 60;
+export const revalidate = 86400; // daily safety net; admin saves refresh pages instantly (app/api/revalidate)
 
 const PROJECTS_URL = `${SITE_URL}/projects`;
 

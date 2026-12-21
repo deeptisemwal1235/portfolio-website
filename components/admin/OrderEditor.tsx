@@ -1,5 +1,7 @@
 "use client";
 
+import { refreshSite } from "@/lib/refreshSite";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -87,7 +89,8 @@ export default function OrderEditor({
           return;
         }
       }
-      toast.success("Order saved");
+      await refreshSite();
+      toast.success("Order saved — live site updated");
       router.push(returnTo);
       router.refresh();
     });

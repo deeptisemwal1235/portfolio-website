@@ -1,7 +1,7 @@
 import { getPublishedPosts } from "@/lib/db";
 import { SITE_URL } from "@/lib/jsonLd";
 
-export const revalidate = 600;
+export const revalidate = 86400;
 
 function esc(s: string): string {
   return s

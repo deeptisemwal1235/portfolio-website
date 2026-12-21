@@ -24,14 +24,14 @@ export default async function Hero() {
             <p className="hero-lede">{s.hero_bio}</p>
             <div className="hero-actions">
               {s.hero_cta_primary_label && (
-                <a className="btn btn-primary" href={s.hero_cta_primary_href || "#projects"}>
+                <Link className="btn btn-primary" href={s.hero_cta_primary_href || "/concepts"}>
                   {s.hero_cta_primary_label}
-                </a>
+                </Link>
               )}
               {s.hero_cta_secondary_label && (
-                <a className="btn btn-ghost" href={s.hero_cta_secondary_href || "#contact"}>
+                <Link className="btn btn-ghost" href={s.hero_cta_secondary_href || "/analysis"}>
                   {s.hero_cta_secondary_label}
-                </a>
+                </Link>
               )}
             </div>
             <div className="hero-meta">

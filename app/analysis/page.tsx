@@ -5,7 +5,7 @@ import AnalysisFilter from "@/components/AnalysisFilter";
 import { getPublishedPosts } from "@/lib/db";
 import { SITE_URL } from "@/lib/jsonLd";
 
-export const revalidate = 60;
+export const revalidate = 86400; // daily safety net; admin saves refresh pages instantly (app/api/revalidate)
 
 const ANALYSIS_URL = `${SITE_URL}/analysis`;
 

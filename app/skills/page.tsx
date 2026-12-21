@@ -5,7 +5,7 @@ import { SkillGrid } from "@/components/learn/TopicCards";
 import { getTopicArticleCounts, listTopics } from "@/lib/db";
 import { SITE_URL } from "@/lib/jsonLd";
 
-export const revalidate = 60;
+export const revalidate = 86400; // daily safety net; admin saves refresh pages instantly (app/api/revalidate)
 const URL = `${SITE_URL}/skills`;
 
 export const metadata: Metadata = {

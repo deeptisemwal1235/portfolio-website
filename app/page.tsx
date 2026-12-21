@@ -12,7 +12,7 @@ import { getSettings } from "@/lib/settings";
 
 // Re-fetch Supabase content at most once a minute so admin edits reach the
 // home page without a redeploy (it is otherwise built once, at deploy time).
-export const revalidate = 60;
+export const revalidate = 86400; // daily safety net; admin saves refresh pages instantly (app/api/revalidate)
 
 export const metadata: Metadata = {
   alternates: {
