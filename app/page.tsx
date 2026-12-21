@@ -10,6 +10,10 @@ import type { Metadata } from "next";
 import { JsonLd, websiteJsonLd, personJsonLd, SITE_URL } from "@/lib/jsonLd";
 import { getSettings } from "@/lib/settings";
 
+// Re-fetch Supabase content at most once a minute so admin edits reach the
+// home page without a redeploy (it is otherwise built once, at deploy time).
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   alternates: {
     canonical: SITE_URL,

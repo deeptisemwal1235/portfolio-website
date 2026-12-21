@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { listPublishedProjectsForSitemap, listPublishedPostsForSitemap, listTopics } from "@/lib/db";
 import { topicHref } from "@/lib/learning";
 
+// Rebuilt hourly so newly published or unpublished pages show up without a redeploy.
+export const revalidate = 3600;
+
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://deepti-semwal.vercel.app";
 
