@@ -1079,6 +1079,8 @@ Diagnosis (measured from India): cached pages served from Vercel's Mumbai edge i
 - **One round trip per page:** `getArticlePageData()` and `getTopicPageData()` in `lib/db.ts` fetch posts, topics and post–topic links in parallel and work out paths and related reading in memory (was 3 dependent queries in a row). The old helpers `getRelatedPosts`, `getPostTopics` and `getTopicPath` are now unused.
 - **Uploads:** `lib/storage.ts` shrinks JPEG/PNG/WebP/AVIF over 300 KB to at most 2000px and WebP (quality 0.82) in the browser before upload.
 
+- **Images served directly** (follow-up commit): `images.unoptimized = true`. After the region move, live uncached renders dropped from 0.7–2.3s to 0.15–0.2s, but Vercel's image resizer still took ~1.2s on the first request for each image size. Covers and figures now load straight from Supabase Storage's CDN (WebP, cached for a year, ~0.15s). The portrait ships in `public/` as `deepti-720.webp` (About) and `deepti-400.webp` (author box, About strip), resized from the original in Storage. New uploads rely on the browser compression above, so keep it.
+
 Verified locally: build green; article and topic pages render the same visible text as live; `/api/revalidate` without a session returns 401. Admin pages, the loading skeleton and upload compression could not be tried without Deepti's login.
 
 ### Current state — 2026-12-21

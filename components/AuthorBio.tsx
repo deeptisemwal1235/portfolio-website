@@ -12,7 +12,7 @@ export default function AuthorBio({ settings }: { settings: Settings }) {
     <aside className="author-bio" aria-label="About the author">
       <div className="author-bio-portrait">
         <Image
-          src={settings.hero_image_url}
+          src={settings.hero_image_small_url}
           alt="Deepti Semwal"
           fill
           sizes="120px"

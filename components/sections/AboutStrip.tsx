@@ -11,7 +11,7 @@ export default function AboutStrip() {
       <div className="container">
         <div className="about-strip-grid">
           <div className="about-strip-photo">
-            <Image src={s.hero_image_url} alt="Deepti Semwal" fill sizes="(max-width: 640px) 120px, 200px" />
+            <Image src={s.hero_image_small_url} alt="Deepti Semwal" fill sizes="(max-width: 640px) 120px, 200px" />
           </div>
           <div>
             <span className="section-num">{ABOUT_STRIP.eyebrow}</span>

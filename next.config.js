@@ -45,6 +45,12 @@ const nextConfig = {
     staleTimes: { dynamic: 30, static: 300 },
   },
   images: {
+    // Images are served as they are: covers and figures from Supabase Storage's
+    // CDN (already compressed WebP, cached for a year), the portrait from
+    // public/. Vercel's resizer ran far from Mumbai and added ~1.2s to the
+    // first request for each image size. Uploads are compressed in the
+    // browser (lib/storage.ts).
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",

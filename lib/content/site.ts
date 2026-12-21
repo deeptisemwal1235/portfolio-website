@@ -18,7 +18,10 @@ export const SITE = {
   hero_cta_primary_href: "/concepts",
   hero_cta_secondary_label: "Browse articles",
   hero_cta_secondary_href: "/analysis",
-  hero_image_url: "https://brtymmjustqesyworyav.supabase.co/storage/v1/object/public/portfolio-media/hero/deepti-headshot.jpeg",
+  // Portrait shipped with the site (public/), resized from the original in
+  // Supabase Storage (portfolio-media/hero/deepti-headshot.jpeg).
+  hero_image_url: "/deepti-720.webp",
+  hero_image_small_url: "/deepti-400.webp",
   ticker_words: "Tariff Orders · ARR · Power Markets · Carbon Credits · Green Hydrogen · CBG · Regulations",
   section_concepts_eyebrow: "§ 01 — Learn",
   section_concepts_title_html: "Start with a <em>concept.</em>",
