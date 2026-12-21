@@ -1,4 +1,6 @@
 import Link from "next/link";
+import ArticleToc from "@/components/ArticleToc";
+import { withHeadingIds } from "@/lib/toc";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -70,6 +72,8 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
     { name: p.title, url: `${SITE_URL}/projects/${p.slug}` },
   ]);
 
+  const body = withHeadingIds(p.content ?? "");
+
   return (
     <>
       <JsonLd data={ld} />
@@ -77,15 +81,18 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
       <Navbar home={false} />
       <header className="detail-hero">
         <div className="container">
-          <Link className="back-link" href="/#projects">← Back to projects</Link>
-          <div className="detail-meta">
-            {p.category && <span className="cat">{p.category}</span>}
-            {p.year !== null && <time dateTime={String(p.year)}>{p.year}</time>}
-            {p.read_time && <span>{p.read_time}</span>}
-            <span>by Deepti Semwal</span>
+          <Link className="back-link" href="/projects">← All research</Link>
+          <div className="detail-tags">
+            <span className="format-badge">Research</span>
+            {(p.tags ?? []).slice(0, 3).map((t) => <span className="level-badge" key={t}>{t}</span>)}
           </div>
           <h1>{p.title}.</h1>
           {p.excerpt && <p className="standfirst">{p.excerpt}</p>}
+          <p className="detail-byline">
+            By Deepti Semwal
+            {p.year !== null && <> · <time dateTime={String(p.year)}>{p.year}</time></>}
+            {p.read_time && <> · {p.read_time}</>}
+          </p>
           {updated && (
             <p className="updated-note">
               Last updated{" "}
@@ -113,18 +120,13 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
       </div>
 
       <main className="detail-body">
-        <article className="container" dangerouslySetInnerHTML={{ __html: p.content ?? "" }} />
+        <ArticleToc items={body.toc} />
+        <article className="container" dangerouslySetInnerHTML={{ __html: body.html }} />
         <div className="container">
           <ShareButtons url={`${SITE_URL}/projects/${p.slug}`} title={p.title} />
         </div>
         <div className="container">
           <AuthorBio settings={settings} />
-        </div>
-        <div className="container">
-          <div className="detail-footer">
-            <div>{[p.category, p.year].filter(Boolean).join(" · ")}</div>
-            <Link href="/#projects">← Back to projects</Link>
-          </div>
         </div>
       </main>
 

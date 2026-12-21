@@ -879,3 +879,39 @@ section.s.topic-path { padding-top: clamp(40px, 5vw, 72px); }
   .concept-stats, .term-aside { position: static; }
 }
 .filter-levels { margin-top: -8px; }
+
+/* ---------- Phase 4: reading progress, table of contents, article header ---------- */
+.read-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); z-index: 60; pointer-events: none; }
+html { scroll-padding-top: 96px; }
+.toc-head { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 12px; }
+.toc-side ol, .toc-inline ol { list-style: none; margin: 0; padding: 0; }
+.toc-side li a, .toc-inline li a { display: block; padding: 7px 0 7px 14px; border-left: 2px solid var(--rule); font-size: 14px; line-height: 1.4; color: var(--ink-2); transition: color .2s ease, border-color .2s ease; }
+.toc-side li a:hover, .toc-inline li a:hover { color: var(--ink); }
+.toc-side li a.active { color: var(--accent-deep); border-left-color: var(--accent-deep); }
+/* Sticky side list in the empty column left of the 720px text, on wide screens only. */
+.toc-side { display: none; }
+@media (min-width: 1280px) {
+  .toc-side { display: block; position: sticky; top: 110px; height: 0; overflow: visible; z-index: 2; transition: opacity .25s ease; }
+  .toc-side > * { width: 220px; margin-left: max(24px, calc(50% - 360px - 290px)); }
+  .toc-side ol { max-height: calc(100vh - 180px); overflow-y: auto; }
+  .toc-side.is-hidden { opacity: 0; pointer-events: none; }
+  .toc-inline { display: none; }
+}
+.toc-inline { max-width: 720px; margin: 0 auto 28px; width: calc(100% - 2 * var(--gutter, 24px)); border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); }
+.toc-inline summary { cursor: pointer; padding: 14px 18px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); list-style: none; }
+.toc-inline summary::-webkit-details-marker { display: none; }
+.toc-inline summary::after { content: "+"; float: right; font-size: 14px; }
+.toc-inline[open] summary::after { content: "−"; }
+.toc-inline ol { padding: 0 18px 16px; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; }
+.level-badge { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--rule-2); color: var(--ink-2); letter-spacing: 0.12em; }
+.detail-byline { margin-top: 22px; font-size: 15px; color: var(--ink-3); }
+.detail-byline time { color: inherit; }
+/* Blocks the admin editor produces (blockquote, plain images, rules) match the hand-built ones. */
+.detail-body > article blockquote { margin: 36px 0; padding: 24px 28px; background: var(--bg-2); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; font-family: var(--serif); font-style: italic; font-size: 20px; line-height: 1.5; color: var(--ink); }
+.detail-body > article blockquote p { font-size: inherit; margin-bottom: 0; }
+.detail-body > article blockquote p + p { margin-top: 12px; }
+.detail-body > article > p img, .detail-body > article > img { display: block; max-width: 100%; height: auto; margin: 28px 0; border: 1px solid var(--rule); border-radius: 4px; }
+.detail-body > article hr { border: 0; border-top: 1px solid var(--rule-2); margin: 44px 0; }
+.detail-body > article a:not(.btn) { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) { .detail-body > article blockquote { padding: 20px; font-size: 18px; } }

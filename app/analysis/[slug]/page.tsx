@@ -5,6 +5,8 @@ import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
 import Link from "next/link";
 import ArticleList from "@/components/ArticleList";
+import ArticleToc from "@/components/ArticleToc";
+import { withHeadingIds } from "@/lib/toc";
 import { MarkRead } from "@/components/learn/ReadingProgress";
 import { getPostBySlug, listPublishedPostSlugs, formatPostDate, getRelatedPosts, getPostTopics, getTopicPath } from "@/lib/db";
 import { formatLabel, levelLabel, topicHref } from "@/lib/learning";
@@ -68,6 +70,7 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
   const articleUrl = `${SITE_URL}/analysis/${p.slug}`;
 
   const date = formatPostDate(p.published_at);
+  const body = withHeadingIds(p.content ?? "");
   const thumb = thumbClassFor(p.slug);
   const updated = isMeaningfullyUpdated(p.published_at ?? p.created_at, p.updated_at);
 
@@ -98,15 +101,17 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
       <header className="detail-hero">
         <div className="container">
           <Link className="back-link" href={backHref}>{backLabel}</Link>
-          <div className="detail-meta">
-            {fmt ? <span className="cat">{fmt}</span> : p.category && <span className="cat">{p.category}</span>}
-            {lvl && <span>{lvl}</span>}
-            {date && <time dateTime={p.published_at ?? p.created_at ?? undefined}>{date}</time>}
-            {p.read_time && <span>{p.read_time}</span>}
-            <span>by Deepti Semwal</span>
+          <div className="detail-tags">
+            {fmt ? <span className="format-badge">{fmt}</span> : p.category && <span className="format-badge">{p.category}</span>}
+            {lvl && <span className="level-badge">{lvl}</span>}
           </div>
           <h1>{p.title}.</h1>
           {p.excerpt && <p className="standfirst">{p.excerpt}</p>}
+          <p className="detail-byline">
+            By Deepti Semwal
+            {date && <> · <time dateTime={p.published_at ?? p.created_at ?? undefined}>{date}</time></>}
+            {p.read_time && <> · {p.read_time}</>}
+          </p>
           {topics.length > 0 && (
             <nav className="article-topics" aria-label="Topics">
               <span className="eyebrow">Part of</span>
@@ -143,7 +148,8 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
       </div>
 
       <main className="detail-body">
-        <article className="container" dangerouslySetInnerHTML={{ __html: p.content ?? "" }} />
+        <ArticleToc items={body.toc} />
+        <article className="container" dangerouslySetInnerHTML={{ __html: body.html }} />
         {primary && idx >= 0 && (
           <div className="container">
             <nav className="path-nav" aria-label={`${primary?.name} learning path`}>
@@ -194,17 +200,6 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
             </aside>
           </div>
         )}
-        <div className="container">
-          <div className="detail-footer">
-            <div>
-              {date && (
-                <>Published <time dateTime={p.published_at ?? p.created_at ?? undefined}>{date}</time></>
-              )}
-              {p.category && <> · {p.category}</>}
-            </div>
-            <Link href={backHref}>{primary ? `← All of ${primary.name}` : "← All articles"}</Link>
-          </div>
-        </div>
       </main>
 
       <Footer />
