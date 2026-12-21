@@ -1,6 +1,7 @@
 "use client";
 
 import { refreshSite } from "@/lib/refreshSite";
+import { addSlugRedirect } from "@/lib/slugRedirects";
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -184,6 +185,12 @@ export default function ContentEditor({
     update("slug", slugify(form.title, { lower: true, strict: true }));
   }
 
+  const base = kind === "posts" ? "/analysis" : "/projects";
+  const slugMoved = mode === "edit" && initial.published && !!initial.slug && form.slug.trim() !== initial.slug;
+  const viewHref = form.published && mode === "edit"
+    ? `${base}/${savedRef.current.slug}`
+    : `/admin/preview/${kind === "posts" ? "analysis" : "projects"}/${savedRef.current.slug}`;
+
   async function save() {
     if (!form.title.trim() || !form.slug.trim()) {
       toast.error("Title and slug are required");
@@ -229,6 +236,15 @@ export default function ContentEditor({
         return;
       }
 
+      // A published item changed address: keep the old link working.
+      if (slugMoved) {
+        try {
+          await addSlugRedirect(kind === "posts" ? "/analysis" : "/projects", initial.slug, row.slug as string);
+        } catch (e) {
+          toast.error(`Saved, but the old link redirect failed: ${e instanceof Error ? e.message : e}`);
+        }
+      }
+
       // Sync the article's topics. New links go to the end of that topic's
       // learning path; existing links keep their position.
       if (kind === "posts" && topics.length > 0) {
@@ -266,8 +282,11 @@ export default function ContentEditor({
     });
   }
 
+  const status = form.published ? "Published" : "Draft";
+  const tagSuggestions = knownTags.filter((t) => !currentTags().includes(t)).slice(0, 16);
+
   return (
-    <div className="admin-form">
+    <div className="admin-form editor-layout">
       {restoredAt && (
         <div className="restore-banner" role="status">
           <span>
@@ -280,173 +299,154 @@ export default function ContentEditor({
           </span>
         </div>
       )}
-      <div className="row">
-        <div>
-          <label htmlFor="ce-title">Title</label>
-          <input id="ce-title" type="text" value={form.title} onChange={(e) => onTitleChange(e.target.value)} />
-        </div>
-        <div>
-          <label htmlFor="ce-slug">Slug</label>
-          <div style={{ display: "flex", gap: 8 }}>
-            <input id="ce-slug" type="text" value={form.slug} onChange={(e) => onSlugChange(e.target.value)} />
-            <button type="button" className="btn-link" onClick={autoSlug}>From title</button>
-          </div>
-        </div>
-      </div>
 
-      <div>
-        <label htmlFor="ce-excerpt">Excerpt / standfirst</label>
-        <textarea id="ce-excerpt" value={form.excerpt} onChange={(e) => update("excerpt", e.target.value)} rows={2} />
-      </div>
-
-      <div className="row">
-        <div>
-          <label htmlFor="ce-category">Category</label>
-          <input id="ce-category" type="text" value={form.category} onChange={(e) => update("category", e.target.value)} placeholder={kind === "projects" ? "Project · Wind" : "Carbon"} />
+      {/* ---------- Writing column ---------- */}
+      <div className="editor-main">
+        <label htmlFor="ce-title" className="sr-only">Title</label>
+        <textarea
+          id="ce-title"
+          className="title-input"
+          rows={1}
+          value={form.title}
+          onChange={(e) => onTitleChange(e.target.value.replace(/\n/g, " "))}
+          placeholder={kind === "posts" ? "Article title" : "Project title"}
+        />
+        <div className="slug-row">
+          <label htmlFor="ce-slug">Address</label>
+          <span className="slug-base">{base}/</span>
+          <input id="ce-slug" type="text" value={form.slug} onChange={(e) => onSlugChange(e.target.value)} />
+          <button type="button" className="btn-link" onClick={autoSlug}>From title</button>
         </div>
-        <div>
-          <label htmlFor="ce-tags">Tags (comma-separated)</label>
-          <input
-            id="ce-tags"
-            type="text"
-            value={form.tags}
-            onChange={(e) => update("tags", e.target.value)}
-            placeholder="Wind, Techno-econ"
-            list="known-tags"
-          />
-          <datalist id="known-tags">
-            {knownTags.map((t) => <option key={t} value={t} />)}
-          </datalist>
-          {knownTags.length > 0 && (
-            <div className="tag-suggest">
-              <span className="tag-suggest-label">Used before:</span>
-              {knownTags.filter((t) => !currentTags().includes(t)).slice(0, 16).map((t) => (
-                <button key={t} type="button" className="tag-chip" onClick={() => addTag(t)}>
-                  {t}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="row">
-        {kind === "projects" ? (
-          <div>
-            <label htmlFor="ce-year">Year</label>
-            <input id="ce-year" type="number" value={form.year ?? ""} onChange={(e) => update("year", e.target.value ? parseInt(e.target.value) : null)} />
-          </div>
-        ) : (
-          <div>
-            <label htmlFor="ce-date">Publish date</label>
-            <input
-              id="ce-date"
-              type="date"
-              value={form.published_at ? form.published_at.slice(0, 10) : ""}
-              onChange={(e) => update("published_at", e.target.value ? new Date(e.target.value).toISOString() : null)}
-            />
-          </div>
+        {slugMoved && (
+          <p className="slug-warning" role="status">
+            This is published at <code>{base}/{initial.slug}</code>. Saving moves it to the new address,
+            and the old link will redirect there automatically.
+          </p>
         )}
-        <div>
-          <label htmlFor="ce-read">Read time</label>
-          <div style={{ display: "flex", gap: 8 }}>
-            <input id="ce-read" type="text" value={form.read_time} onChange={(e) => update("read_time", e.target.value)} placeholder="Auto-calc on save" />
-            <button
-              type="button"
-              className="btn-link"
-              onClick={() => update("read_time", calcReadTime(form.content) ?? "")}
-              title="Compute from current content"
-            >
-              Auto
-            </button>
-          </div>
-        </div>
-      </div>
 
-      {kind === "posts" && (
-        <>
-          <div className="row">
-            <div>
-              <label htmlFor="fmt">Format</label>
-              <select id="fmt" value={form.format ?? ""} onChange={(e) => update("format", e.target.value)}>
-                <option value="">— Choose —</option>
-                {FORMATS.map((f) => (
-                  <option key={f.value} value={f.value}>{f.label} — {f.hint}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="lvl">Level</label>
-              <select id="lvl" value={form.level ?? ""} onChange={(e) => update("level", e.target.value)}>
-                <option value="">— Choose —</option>
-                {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-              </select>
-            </div>
-          </div>
-          {topics.length > 0 && (
-            <fieldset className="topic-picker">
-              <legend>Topics — where this article appears</legend>
-              {(["concept", "skill"] as const).map((k) => (
-                <div className="topic-picker-group" key={k}>
-                  <span className="topic-picker-label">{k === "concept" ? "Concepts" : "Key terms"}</span>
-                  <div className="topic-picker-options">
-                    {topics.filter((t) => t.kind === k).map((t) => {
-                      const on = (form.topic_ids ?? []).includes(t.id);
-                      return (
-                        <label key={t.id} className={`topic-option${on ? " on" : ""}`}>
-                          <input type="checkbox" checked={on} onChange={() => toggleTopic(t.id)} />
-                          {t.short_name && k === "skill" ? `${t.short_name} · ${t.name}` : t.name}
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-              <p className="topic-picker-help">
-                If you tick more than one concept, the one listed first here is the
-                article&apos;s main topic (used for its back link and &ldquo;next in path&rdquo;
-                links). Reorder each topic&apos;s learning path under Topics.
-              </p>
-            </fieldset>
-          )}
-        </>
-      )}
+        <label htmlFor="ce-excerpt">Standfirst <span className="hint">· the one-paragraph summary under the title</span></label>
+        <textarea id="ce-excerpt" value={form.excerpt} onChange={(e) => update("excerpt", e.target.value)} rows={3} />
 
-      <div>
-        <label>Cover image</label>
-        <ImageUpload value={form.cover_image_url} onChange={(url) => update("cover_image_url", url)} />
-      </div>
-
-      <div>
         <label>Content</label>
         <RichTextEditor value={form.content} onChange={(html) => update("content", html)} placeholder="Write the article body…" />
       </div>
 
-      <div className="checkbox-row">
-        <input id="published" type="checkbox" checked={form.published} onChange={(e) => update("published", e.target.checked)} />
-        <label htmlFor="published" style={{ margin: 0 }}>Published</label>
-      </div>
+      {/* ---------- Settings sidebar ---------- */}
+      <aside className="editor-side">
+        <div className="side-card side-publish">
+          <div className="side-status">
+            <span className={`status-pill ${form.published ? "published" : "draft"}`}>{status}</span>
+            <span className="save-state">
+              {pending ? "Saving…" : dirty ? "● Unsaved changes" : mode === "edit" ? "All changes saved" : ""}
+            </span>
+          </div>
+          <label className="switch-row" htmlFor="published">
+            <input id="published" type="checkbox" checked={form.published} onChange={(e) => update("published", e.target.checked)} />
+            <span>Show on the live site</span>
+          </label>
+          <button type="button" className="btn-primary-cta side-save" onClick={save} disabled={pending} title="Save (⌘S / Ctrl+S)">
+            {pending ? "Saving…" : mode === "create" ? (form.published ? "Publish" : "Save draft") : "Save changes"}
+          </button>
+          <div className="side-links">
+            {mode === "edit" && savedRef.current.slug && (
+              <a className="btn-link" href={viewHref} target="_blank" rel="noreferrer">
+                {form.published ? "View live" : "Preview"} ↗
+              </a>
+            )}
+            <button type="button" className="btn-link" onClick={() => router.push("/admin/dashboard")}>Back to dashboard</button>
+          </div>
+          <p className="side-hint">⌘S / Ctrl+S saves from anywhere.{autosavedAt && dirty ? ` Draft kept in this browser at ${new Date(autosavedAt).toLocaleTimeString()}.` : ""}</p>
+        </div>
 
-      <div className="actions">
-        <button type="button" className="btn-primary-cta" onClick={save} disabled={pending} title="Save (⌘S / Ctrl+S)">
-          {pending ? "Saving…" : "Save"}
-        </button>
-        <button type="button" className="btn-link" onClick={() => router.push("/admin/dashboard")}>Cancel</button>
-        <span className="save-state">
-          {pending
-            ? "Saving…"
-            : dirty
-              ? "● Unsaved changes — ⌘S to save"
-              : mode === "edit"
-                ? "Saved"
-                : ""}
-        </span>
-      </div>
-      {autosavedAt && dirty && (
-        <p className="editor-autosave">
-          Autosaved locally · {new Date(autosavedAt).toLocaleTimeString()}
-        </p>
-      )}
+        <div className="side-card">
+          <span className="side-head">Cover image</span>
+          <ImageUpload value={form.cover_image_url} onChange={(url) => update("cover_image_url", url)} />
+        </div>
+
+        {kind === "posts" && (
+          <div className="side-card">
+            <span className="side-head">Learning</span>
+            <label htmlFor="fmt">Format</label>
+            <select id="fmt" value={form.format ?? ""} onChange={(e) => update("format", e.target.value)}>
+              <option value="">— Choose —</option>
+              {FORMATS.map((f) => (
+                <option key={f.value} value={f.value}>{f.label} — {f.hint}</option>
+              ))}
+            </select>
+            <label htmlFor="lvl">Level</label>
+            <select id="lvl" value={form.level ?? ""} onChange={(e) => update("level", e.target.value)}>
+              <option value="">— Choose —</option>
+              {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+            </select>
+            {topics.length > 0 && (
+              <fieldset className="topic-picker">
+                <legend>Topics — where this article appears</legend>
+                {(["concept", "skill"] as const).map((k) => (
+                  <div className="topic-picker-group" key={k}>
+                    <span className="topic-picker-label">{k === "concept" ? "Concepts" : "Key terms"}</span>
+                    <div className="topic-picker-options">
+                      {topics.filter((t) => t.kind === k).map((t) => {
+                        const on = (form.topic_ids ?? []).includes(t.id);
+                        return (
+                          <label key={t.id} className={`topic-option${on ? " on" : ""}`}>
+                            <input type="checkbox" checked={on} onChange={() => toggleTopic(t.id)} />
+                            {t.short_name && k === "skill" ? t.short_name : t.name}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+                <p className="topic-picker-help">
+                  The first ticked concept is the main topic (back link and &ldquo;next in path&rdquo;).
+                  Reorder paths under Topics.
+                </p>
+              </fieldset>
+            )}
+          </div>
+        )}
+
+        <div className="side-card">
+          <span className="side-head">Details</span>
+          <label htmlFor="ce-category">Category</label>
+          <input id="ce-category" type="text" value={form.category} onChange={(e) => update("category", e.target.value)} placeholder={kind === "projects" ? "Project · Wind" : "Carbon"} />
+          <label htmlFor="ce-tags">Tags <span className="hint">· comma-separated</span></label>
+          <input id="ce-tags" type="text" value={form.tags} onChange={(e) => update("tags", e.target.value)} placeholder="Wind, Techno-econ" list="known-tags" />
+          <datalist id="known-tags">
+            {knownTags.map((t) => <option key={t} value={t} />)}
+          </datalist>
+          {tagSuggestions.length > 0 && (
+            <div className="tag-suggest">
+              {tagSuggestions.map((t) => (
+                <button key={t} type="button" className="tag-chip" onClick={() => addTag(t)}>+ {t}</button>
+              ))}
+            </div>
+          )}
+          {kind === "projects" ? (
+            <>
+              <label htmlFor="ce-year">Year</label>
+              <input id="ce-year" type="number" value={form.year ?? ""} onChange={(e) => update("year", e.target.value ? parseInt(e.target.value) : null)} />
+            </>
+          ) : (
+            <>
+              <label htmlFor="ce-date">Publish date</label>
+              <input
+                id="ce-date"
+                type="date"
+                value={form.published_at ? form.published_at.slice(0, 10) : ""}
+                onChange={(e) => update("published_at", e.target.value ? new Date(e.target.value).toISOString() : null)}
+              />
+            </>
+          )}
+          <label htmlFor="ce-read">Read time</label>
+          <div style={{ display: "flex", gap: 8 }}>
+            <input id="ce-read" type="text" value={form.read_time} onChange={(e) => update("read_time", e.target.value)} placeholder="Auto on save" />
+            <button type="button" className="btn-link" onClick={() => update("read_time", calcReadTime(form.content) ?? "")} title="Compute from current content">
+              Auto
+            </button>
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }

@@ -1,102 +1,82 @@
 import Link from "next/link";
 import AdminNav from "@/components/admin/AdminNav";
+import ContentTable, { type ContentRow } from "@/components/admin/ContentTable";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import DeleteRowButton from "@/components/admin/DeleteRowButton";
 
 export const dynamic = "force-dynamic";
+
+function monthYear(iso: string | null) {
+  return iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : null;
+}
 
 export default async function DashboardPage() {
   const sb = createSupabaseServerClient();
 
-  const { data: projects } = await sb.from("projects").select("id, title, slug, year, published, updated_at").order("year", { ascending: false }).order("updated_at", { ascending: false });
-  const { data: posts } = await sb.from("posts").select("id, title, slug, category, published_at, published, updated_at").order("published_at", { ascending: false, nullsFirst: false }).order("updated_at", { ascending: false });
+  const [{ data: projects }, { data: posts }, { count: unread }] = await Promise.all([
+    sb.from("projects").select("id, title, slug, year, category, published, updated_at")
+      .order("year", { ascending: false }).order("updated_at", { ascending: false }),
+    sb.from("posts").select("id, title, slug, category, format, level, published_at, published, updated_at, post_topics(topics(name, short_name, kind))")
+      .order("published_at", { ascending: false, nullsFirst: false }).order("updated_at", { ascending: false }),
+    sb.from("contacts").select("id", { count: "exact", head: true }).eq("read", false),
+  ]);
+
+  type TopicJoin = { topics: { name: string; short_name: string | null; kind: string } | null };
+  const postRows: ContentRow[] = (posts ?? []).map((p) => ({
+    id: p.id, title: p.title, slug: p.slug, published: p.published,
+    category: p.category, date: monthYear(p.published_at),
+    format: p.format, level: p.level,
+    topics: ((p.post_topics ?? []) as unknown as TopicJoin[])
+      .map((pt) => pt.topics)
+      .filter((t): t is NonNullable<TopicJoin["topics"]> => !!t)
+      .map((t) => (t.kind === "skill" && t.short_name ? t.short_name : t.name)),
+  }));
+  const projectRows: ContentRow[] = (projects ?? []).map((p) => ({
+    id: p.id, title: p.title, slug: p.slug, published: p.published,
+    category: p.category, date: p.year ? String(p.year) : null,
+  }));
+
+  const livePosts = postRows.filter((r) => r.published).length;
+  const draftPosts = postRows.length - livePosts;
+  const liveProjects = projectRows.filter((r) => r.published).length;
 
   return (
     <>
       <AdminNav />
       <main className="admin-main">
-        <h1>Dashboard</h1>
-        <div className="subtitle">Manage portfolio content</div>
-
-        <section className="admin-card">
-          <div className="admin-card-head">
-            <h2>Projects</h2>
-            <div style={{ display: "flex", gap: 10 }}>
-              <Link className="btn-link" href="/admin/projects/order">Reorder</Link>
-              <Link className="btn-primary-cta" href="/admin/projects/new">+ New project</Link>
-            </div>
+        <div className="dash-head">
+          <div>
+            <h1>Dashboard</h1>
+            <div className="subtitle">Articles, research and messages</div>
           </div>
-          {!projects || projects.length === 0 ? (
-            <p>No projects yet.</p>
-          ) : (
-            <table className="admin-table">
-              <thead>
-                <tr><th>Title</th><th>Year</th><th>Status</th><th></th></tr>
-              </thead>
-              <tbody>
-                {projects.map((p) => (
-                  <tr key={p.id}>
-                    <td className="title">{p.title}</td>
-                    <td>{p.year ?? "—"}</td>
-                    <td><span className={`status-pill ${p.published ? "published" : "draft"}`}>{p.published ? "Published" : "Draft"}</span></td>
-                    <td style={{ textAlign: "right" }}>
-                      <a
-                        className="btn-link"
-                        href={p.published ? `/projects/${p.slug}` : `/admin/preview/projects/${p.slug}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {p.published ? "View" : "Preview"} ↗
-                      </a>
-                      <Link className="btn-link" href={`/admin/projects/${p.id}`}>Edit</Link>
-                      <DeleteRowButton table="projects" id={p.id} label={p.title} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
+          <div className="dash-actions">
+            <Link className="btn-primary-cta" href="/admin/analysis/new">+ New article</Link>
+            <Link className="btn-ghost-cta" href="/admin/projects/new">+ New research</Link>
+          </div>
+        </div>
 
-        <section className="admin-card">
+        <div className="stat-tiles">
+          <Link className="stat-tile" href="#articles"><span className="n">{livePosts}</span><span className="l">Articles live</span></Link>
+          <Link className="stat-tile" href="#articles"><span className="n">{draftPosts}</span><span className="l">Article drafts</span></Link>
+          <Link className="stat-tile" href="#research"><span className="n">{liveProjects}</span><span className="l">Research live</span></Link>
+          <Link className={`stat-tile${unread ? " attention" : ""}`} href="/admin/messages">
+            <span className="n">{unread ?? 0}</span><span className="l">Unread messages</span>
+          </Link>
+        </div>
+
+        <section className="admin-card" id="articles">
           <div className="admin-card-head">
             <h2>Articles</h2>
-            <div style={{ display: "flex", gap: 10 }}>
-              <Link className="btn-link" href="/admin/analysis/order">Reorder</Link>
-              <Link className="btn-primary-cta" href="/admin/analysis/new">+ New article</Link>
-            </div>
+            <Link className="btn-link" href="/admin/analysis/order">Reorder</Link>
           </div>
-          {!posts || posts.length === 0 ? (
-            <p>No articles yet.</p>
-          ) : (
-            <table className="admin-table">
-              <thead>
-                <tr><th>Title</th><th>Category</th><th>Date</th><th>Status</th><th></th></tr>
-              </thead>
-              <tbody>
-                {posts.map((p) => (
-                  <tr key={p.id}>
-                    <td className="title">{p.title}</td>
-                    <td>{p.category ?? "—"}</td>
-                    <td>{p.published_at ? new Date(p.published_at).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "—"}</td>
-                    <td><span className={`status-pill ${p.published ? "published" : "draft"}`}>{p.published ? "Published" : "Draft"}</span></td>
-                    <td style={{ textAlign: "right" }}>
-                      <a
-                        className="btn-link"
-                        href={p.published ? `/analysis/${p.slug}` : `/admin/preview/analysis/${p.slug}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {p.published ? "View" : "Preview"} ↗
-                      </a>
-                      <Link className="btn-link" href={`/admin/analysis/${p.id}`}>Edit</Link>
-                      <DeleteRowButton table="posts" id={p.id} label={p.title} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          <ContentTable kind="posts" rows={postRows} />
+        </section>
+
+        <section className="admin-card" id="research">
+          <div className="admin-card-head">
+            <h2>Research</h2>
+            <Link className="btn-link" href="/admin/projects/order">Reorder</Link>
+          </div>
+          <ContentTable kind="projects" rows={projectRows} />
         </section>
       </main>
     </>

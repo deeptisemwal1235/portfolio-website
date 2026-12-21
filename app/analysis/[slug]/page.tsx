@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { findSlugRedirect } from "@/lib/slugRedirectsServer";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Navbar from "@/components/ui/Navbar";
@@ -51,7 +52,12 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
 export default async function AnalysisDetailPage({ params }: { params: { slug: string } }) {
   const [p, settings] = await Promise.all([getPostBySlug(params.slug), getSettings()]);
-  if (!p) notFound();
+  if (!p) {
+    // A published item whose slug changed: send old links to the new address.
+    const to = await findSlugRedirect(`/analysis/${params.slug}`);
+    if (to) permanentRedirect(to);
+    notFound();
+  }
   const [related, topics] = await Promise.all([
     getRelatedPosts({ slug: p.slug, category: p.category, tags: p.tags }, 3),
     getPostTopics(p.id),

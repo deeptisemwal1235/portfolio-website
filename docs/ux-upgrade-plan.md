@@ -161,7 +161,7 @@ Rough effort is given in sessions; one session is about one focused working bloc
   - A "what happens next" note
   - After sending, a confirmation that stays on the page (not just a toast)
 
-### Phase 6 — Admin panel (1½–2 sessions) · fixes G2–G7
+### Phase 6 — Admin panel (1½–2 sessions) · fixes G2–G7 · ✅ shipped
 - **Dashboard:**
   - Count tiles (published, drafts, unread messages)
   - Search box

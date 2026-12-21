@@ -7,6 +7,7 @@ import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Table, TableRow, TableHeader, TableCell } from "@tiptap/extension-table";
 import { cleanPastedHtml } from "@/lib/cleanPaste";
+import { EDITOR_BLOCKS, NEW_STAT_ROW, figureJson } from "@/components/admin/editorBlocks";
 import { useEffect, useState } from "react";
 import { uploadImageToStorage } from "@/lib/storage";
 import { toast } from "sonner";
@@ -27,7 +28,8 @@ export default function RichTextEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] } }),
       Link.configure({ openOnClick: false, HTMLAttributes: { rel: "noopener noreferrer" } }),
-      Image,
+      Image.configure({ HTMLAttributes: { loading: "lazy" } }),
+      ...EDITOR_BLOCKS,
       Placeholder.configure({ placeholder }),
       Table.configure({ resizable: false }),
       TableRow,
@@ -72,12 +74,25 @@ export default function RichTextEditor({
       if (!file) return;
       try {
         const url = await uploadImageToStorage(file);
-        editor.chain().focus().setImage({ src: url, alt: file.name }).run();
+        const alt = window.prompt(
+          "Describe the image for screen readers and search (alt text):",
+          file.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ")
+        ) ?? "";
+        const caption = window.prompt("Caption shown under the image (optional, e.g. the source):", "") ?? "";
+        editor.chain().focus().insertContent(figureJson(url, alt.trim(), caption.trim())).run();
       } catch (e) {
         toast.error(e instanceof Error ? e.message : "Upload failed");
       }
     };
     input.click();
+  }
+
+  function onAlt() {
+    if (!editor) return;
+    const prev = (editor.getAttributes("image").alt as string | undefined) ?? "";
+    const alt = window.prompt("Alt text for this image:", prev);
+    if (alt === null) return;
+    editor.chain().focus().updateAttributes("image", { alt: alt.trim() }).run();
   }
 
   function onLink() {
@@ -92,42 +107,48 @@ export default function RichTextEditor({
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
   }
 
-  const btn = (active: boolean, onClick: () => void, label: string) => (
-    <button type="button" className={active ? "is-active" : ""} onClick={onClick}>
+  const btn = (active: boolean, onClick: () => void, label: string, title: string) => (
+    <button type="button" className={active ? "is-active" : ""} onClick={onClick} title={title} aria-label={title}>
       {label}
     </button>
   );
+  const sep = <span className="editor-sep" aria-hidden="true" />;
+  const inCallout = editor.isActive("callout");
 
   return (
     <div className="editor">
-      <div className="editor-toolbar">
-        {btn(editor.isActive("heading", { level: 2 }), () => editor.chain().focus().toggleHeading({ level: 2 }).run(), "H2")}
-        {btn(editor.isActive("heading", { level: 3 }), () => editor.chain().focus().toggleHeading({ level: 3 }).run(), "H3")}
-        {btn(editor.isActive("bold"), () => editor.chain().focus().toggleBold().run(), "Bold")}
-        {btn(editor.isActive("italic"), () => editor.chain().focus().toggleItalic().run(), "Italic")}
-        {btn(editor.isActive("bulletList"), () => editor.chain().focus().toggleBulletList().run(), "• List")}
-        {btn(editor.isActive("orderedList"), () => editor.chain().focus().toggleOrderedList().run(), "1. List")}
-        {btn(editor.isActive("blockquote"), () => editor.chain().focus().toggleBlockquote().run(), "Quote")}
-        <button type="button" onClick={() => editor.chain().focus().setHorizontalRule().run()}>HR</button>
-        <button type="button" onClick={onLink} className={editor.isActive("link") ? "is-active" : ""}>Link</button>
-        <button type="button" onClick={onImage}>Image</button>
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
-        >
-          Table
-        </button>
+      <div className="editor-toolbar" role="toolbar" aria-label="Formatting">
+        {btn(editor.isActive("heading", { level: 2 }), () => editor.chain().focus().toggleHeading({ level: 2 }).run(), "H2", "Section heading (shows in the table of contents)")}
+        {btn(editor.isActive("heading", { level: 3 }), () => editor.chain().focus().toggleHeading({ level: 3 }).run(), "H3", "Sub-heading")}
+        {sep}
+        {btn(editor.isActive("bold"), () => editor.chain().focus().toggleBold().run(), "B", "Bold (⌘B)")}
+        {btn(editor.isActive("italic"), () => editor.chain().focus().toggleItalic().run(), "I", "Italic (⌘I)")}
+        {btn(editor.isActive("link"), onLink, "Link", "Add or edit a link")}
+        {sep}
+        {btn(editor.isActive("bulletList"), () => editor.chain().focus().toggleBulletList().run(), "• List", "Bulleted list")}
+        {btn(editor.isActive("orderedList"), () => editor.chain().focus().toggleOrderedList().run(), "1. List", "Numbered list")}
+        {btn(editor.isActive("blockquote"), () => editor.chain().focus().toggleBlockquote().run(), "Quote", "Quote")}
+        {btn(inCallout, () => (inCallout ? editor.chain().focus().setParagraph().run() : editor.chain().focus().setNode("callout").run()), "Callout", "Highlight a key line as a callout box")}
+        {sep}
+        {btn(false, onImage, "Figure", "Upload an image with alt text and a caption")}
+        {editor.isActive("image") && btn(false, onAlt, "Alt text", "Edit the selected image’s alt text")}
+        {btn(false, () => editor.chain().focus().insertContent(NEW_STAT_ROW).run(), "Stats", "Insert a row of three key figures")}
+        {btn(false, () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), "Table", "Insert a table")}
+        {btn(false, () => editor.chain().focus().setHorizontalRule().run(), "—", "Divider line")}
         {editor.isActive("table") && (
           <>
-            <button type="button" onClick={() => editor.chain().focus().addRowAfter().run()}>+ Row</button>
-            <button type="button" onClick={() => editor.chain().focus().addColumnAfter().run()}>+ Col</button>
-            <button type="button" onClick={() => editor.chain().focus().deleteRow().run()}>− Row</button>
-            <button type="button" onClick={() => editor.chain().focus().deleteColumn().run()}>− Col</button>
-            <button type="button" onClick={() => editor.chain().focus().deleteTable().run()}>Delete table</button>
+            {sep}
+            {btn(false, () => editor.chain().focus().addRowAfter().run(), "+ Row", "Add a row below")}
+            {btn(false, () => editor.chain().focus().addColumnAfter().run(), "+ Col", "Add a column to the right")}
+            {btn(false, () => editor.chain().focus().deleteRow().run(), "− Row", "Delete this row")}
+            {btn(false, () => editor.chain().focus().deleteColumn().run(), "− Col", "Delete this column")}
+            {btn(false, () => editor.chain().focus().deleteTable().run(), "Delete table", "Delete the whole table")}
           </>
         )}
-        <button type="button" onClick={() => editor.chain().focus().undo().run()}>Undo</button>
-        <button type="button" onClick={() => editor.chain().focus().redo().run()}>Redo</button>
+        <span className="editor-toolbar-end">
+          {btn(false, () => editor.chain().focus().undo().run(), "↶", "Undo (⌘Z)")}
+          {btn(false, () => editor.chain().focus().redo().run(), "↷", "Redo (⇧⌘Z)")}
+        </span>
       </div>
       <EditorContent editor={editor} />
     </div>

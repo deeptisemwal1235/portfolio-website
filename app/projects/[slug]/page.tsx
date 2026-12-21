@@ -1,7 +1,8 @@
 import Link from "next/link";
 import ArticleToc from "@/components/ArticleToc";
 import { withHeadingIds } from "@/lib/toc";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { findSlugRedirect } from "@/lib/slugRedirectsServer";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Navbar from "@/components/ui/Navbar";
@@ -47,7 +48,12 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
 export default async function ProjectDetailPage({ params }: { params: { slug: string } }) {
   const [p, settings] = await Promise.all([getProjectBySlug(params.slug), getSettings()]);
-  if (!p) notFound();
+  if (!p) {
+    // A published item whose slug changed: send old links to the new address.
+    const to = await findSlugRedirect(`/projects/${params.slug}`);
+    if (to) permanentRedirect(to);
+    notFound();
+  }
 
   const thumb = thumbClassFor(p.slug);
 
