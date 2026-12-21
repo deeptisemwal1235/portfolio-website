@@ -828,3 +828,54 @@ section.s.topic-path { padding-top: clamp(40px, 5vw, 72px); }
 /* Article figures with a real image (charts, maps) rather than the striped placeholder frame. */
 .detail-body figure.figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
 .detail-body figure.figure figcaption { line-height: 1.6; }
+
+/* ---------- Phase 3: concept overview, key-term definitions, reading progress ---------- */
+.concept-overview { padding: clamp(32px, 4vw, 56px) 0 0; }
+.concept-overview-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(28px, 5vw, 72px); align-items: start; }
+.concept-intro h2 { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 12px; line-height: 1.4; }
+.concept-intro h2:not(:first-child) { margin-top: 28px; }
+.concept-intro ul { list-style: none; margin: 0; }
+.concept-intro ul li { position: relative; padding-left: 28px; margin-bottom: 12px; }
+.concept-intro ul li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--leaf); font-weight: 700; }
+.concept-intro p { max-width: 60ch; }
+.concept-stats { position: sticky; top: 96px; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 24px; }
+.concept-stats dl { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; margin: 0 0 22px; }
+.concept-stats dl .wide { grid-column: 1 / -1; }
+.concept-stats dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.concept-stats dd { margin: 0; font-family: var(--serif); font-size: 28px; line-height: 1.1; color: var(--ink); }
+.concept-stats .btn { width: 100%; justify-content: center; }
+.concept-stats-note { font-size: 15px; color: var(--ink-2); }
+.path-start { display: flex; flex-direction: column; gap: 14px; }
+.path-progress { position: relative; display: block; height: 26px; border-radius: 999px; background: var(--bg-2); overflow: hidden; }
+.path-progress-bar { position: absolute; inset: 0 auto 0 0; background: var(--accent-soft); }
+.path-progress-text { position: relative; display: block; text-align: center; line-height: 26px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); }
+
+/* Read steps on a learning path */
+.path-tick { display: none; }
+.path-read-label { display: none; }
+.path-list li.is-read .path-num { position: relative; color: var(--ink-3); }
+.path-list li.is-read .path-tick { display: inline-grid; place-items: center; position: absolute; right: -10px; top: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--leaf); color: var(--paper); font-family: var(--sans); font-size: 12px; }
+.path-list li.is-read .path-read-label { display: inline; color: var(--leaf); }
+
+/* Key-term definition */
+.term-body { padding: clamp(32px, 4vw, 56px) 0 clamp(56px, 7vw, 96px); }
+.term-body-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(28px, 5vw, 64px); align-items: start; }
+.term-def { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: clamp(24px, 4vw, 44px); max-width: 760px; }
+.term-def h2 { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-deep); margin: 32px 0 12px; padding-top: 24px; border-top: 1px solid var(--rule); line-height: 1.4; }
+.term-def h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.term-def strong { font-weight: 700; }
+.term-aside { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 28px; }
+.term-aside-card { display: flex; flex-direction: column; gap: 8px; padding: 22px; border-radius: 6px; background: var(--ink); color: var(--paper); transition: background .2s ease; }
+.term-aside-card:hover { background: var(--accent-deep); }
+.term-aside-card .eyebrow { color: rgba(250,244,234,0.6); }
+.term-aside-title { font-family: var(--serif); font-size: 28px; line-height: 1.1; }
+.term-aside-text { font-size: 15px; line-height: 1.5; color: rgba(250,244,234,0.8); }
+.term-aside-more { margin-top: 6px; font-size: 14px; color: var(--accent-soft); }
+.term-aside-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.term-aside-chips .term-chip { font-size: 12px; padding: 7px 12px; }
+
+@media (max-width: 900px) {
+  .concept-overview-grid, .term-body-grid { grid-template-columns: 1fr; }
+  .concept-stats, .term-aside { position: static; }
+}
+.filter-levels { margin-top: -8px; }

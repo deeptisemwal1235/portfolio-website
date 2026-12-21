@@ -10,6 +10,7 @@ export type ArticleListPost = {
   read_time: string | null;
   published_at: string | null;
   format?: string | null;
+  level?: string | null;
   cover_image_url?: string | null;
 };
 

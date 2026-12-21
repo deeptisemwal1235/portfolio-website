@@ -67,7 +67,7 @@ export function SkillGrid({
             {s.summary && <p>{s.summary}</p>}
             <span className="term-foot">
               {parent ? <span>{parent.name}</span> : <span />}
-              <span>{countLabel(counts[s.id] ?? 0)} <span className="arr">↗</span></span>
+              <span>{(counts[s.id] ?? 0) > 0 ? countLabel(counts[s.id]) : "Definition"} <span className="arr">↗</span></span>
             </span>
           </Link>
         );

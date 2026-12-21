@@ -5,6 +5,7 @@ import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
 import Link from "next/link";
 import ArticleList from "@/components/ArticleList";
+import { MarkRead } from "@/components/learn/ReadingProgress";
 import { getPostBySlug, listPublishedPostSlugs, formatPostDate, getRelatedPosts, getPostTopics, getTopicPath } from "@/lib/db";
 import { formatLabel, levelLabel, topicHref } from "@/lib/learning";
 import ShareButtons from "@/components/ShareButtons";
@@ -143,19 +144,25 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
 
       <main className="detail-body">
         <article className="container" dangerouslySetInnerHTML={{ __html: p.content ?? "" }} />
-        {(prev || next) && (
+        {primary && idx >= 0 && (
           <div className="container">
             <nav className="path-nav" aria-label={`${primary?.name} learning path`}>
               {prev && (
                 <Link href={`/analysis/${prev.slug}`}>
-                  <span className="pn-label">← Previous in {primary?.name}</span>
+                  <span className="pn-label">← Step {idx} of {path.length}</span>
                   <span className="pn-title">{prev.title}</span>
                 </Link>
               )}
               {next && (
                 <Link className="pn-next" href={`/analysis/${next.slug}`}>
-                  <span className="pn-label">Next in {primary?.name} →</span>
+                  <span className="pn-label">Continue: step {idx + 2} of {path.length} →</span>
                   <span className="pn-title">{next.title}</span>
+                </Link>
+              )}
+              {!next && (
+                <Link className="pn-next" href={topicHref(primary)}>
+                  <span className="pn-label">Path complete ✓</span>
+                  <span className="pn-title">Back to {primary.name}</span>
                 </Link>
               )}
             </nav>
@@ -166,6 +173,7 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
         </div>
         <div className="container">
           <AuthorBio settings={settings} />
+          <MarkRead slug={p.slug} />
         </div>
         {related.length > 0 && (
           <div className="container">

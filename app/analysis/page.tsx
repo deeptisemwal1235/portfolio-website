@@ -51,6 +51,7 @@ export default async function AnalysisIndex() {
                 read_time: p.read_time,
                 published_at: p.published_at,
                 format: p.format ?? null,
+                level: p.level ?? null,
                 cover_image_url: p.cover_image_url,
               }))}
             />

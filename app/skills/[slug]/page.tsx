@@ -30,5 +30,8 @@ export default async function Page({ params }: { params: { slug: string } }) {
   const [path, all] = await Promise.all([getTopicPath(topic.id), listTopics()]);
   const parent = all.find((t) => t.id === topic.parent_id) ?? null;
   const children = all.filter((t) => t.parent_id === topic.id);
-  return <TopicPage topic={topic} path={path} parent={parent} subtopics={children} />;
+  const related = all
+    .filter((t) => t.kind === topic.kind && t.id !== topic.id)
+    .sort((a, b) => Number(b.parent_id === topic.parent_id) - Number(a.parent_id === topic.parent_id));
+  return <TopicPage topic={topic} path={path} parent={parent} subtopics={children} related={related} />;
 }

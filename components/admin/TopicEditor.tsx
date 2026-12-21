@@ -158,8 +158,24 @@ export default function TopicEditor({
       </div>
 
       <div>
-        <label>Introduction (optional — shown above the learning path)</label>
-        <RichTextEditor value={form.intro} onChange={(html) => update("intro", html)} placeholder="What this topic covers and who it's for…" />
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
+          <label>{form.kind === "skill" ? "Definition" : "Overview"}</label>
+          {!form.intro?.replace(/<[^>]+>/g, "").trim() && (
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => update("intro", form.kind === "skill" ? TERM_TEMPLATE : CONCEPT_TEMPLATE)}
+            >
+              Insert template
+            </button>
+          )}
+        </div>
+        <p className="field-hint">
+          {form.kind === "skill"
+            ? "Shown as the definition card. Keep the four H2 headings: What it is, Why it matters, Worked example, Where you’ll see it."
+            : "Shown beside the learning path summary. Keep the two H2 headings: What you’ll learn (three bullets) and Who it’s for."}
+        </p>
+        <RichTextEditor value={form.intro} onChange={(html) => update("intro", html)} placeholder="Click “Insert template” to start…" />
       </div>
 
       <div className="checkbox-row">
@@ -176,3 +192,9 @@ export default function TopicEditor({
     </div>
   );
 }
+
+const CONCEPT_TEMPLATE =
+  "<h2>What you’ll learn</h2><ul><li>First outcome</li><li>Second outcome</li><li>Third outcome</li></ul><h2>Who it’s for</h2><p>Who should read this path.</p>";
+
+const TERM_TEMPLATE =
+  "<h2>What it is</h2><p>A plain-language definition.</p><h2>Why it matters</h2><p>Why readers should care.</p><h2>Worked example</h2><p>A short example with real numbers.</p><h2>Where you’ll see it</h2><ul><li>Documents or reports where this term appears</li></ul>";
