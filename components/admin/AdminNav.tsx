@@ -24,6 +24,7 @@ export default function AdminNav() {
         <Link href="/admin/topics">Topics</Link>
         <Link href="/admin/messages">Messages</Link>
         <Link href="/admin/settings">Settings</Link>
+        <Link href="/admin/reset-password">Password</Link>
         <Link href="/" target="_blank">View site ↗</Link>
         <button className="signout" onClick={signOut}>Sign out</button>
       </div>

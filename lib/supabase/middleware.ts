@@ -26,10 +26,15 @@ export async function updateSession(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
-  const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
-  const isLoginRoute = request.nextUrl.pathname === "/admin";
+  const path = request.nextUrl.pathname;
+  const isAdminRoute = path.startsWith("/admin");
+  const isLoginRoute = path === "/admin";
+  // Reachable while signed out: the login page, the forgot-password form, and
+  // the email-link callback (which is what signs the user in).
+  const isPublicAuthRoute =
+    isLoginRoute || path === "/admin/forgot" || path.startsWith("/admin/auth/");
 
-  if (isAdminRoute && !isLoginRoute && !user) {
+  if (isAdminRoute && !isPublicAuthRoute && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin";
     return NextResponse.redirect(url);

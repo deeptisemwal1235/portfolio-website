@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -19,7 +20,11 @@ export default function LoginForm() {
     const { error } = await sb.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) {
-      setError(error.message);
+      setError(
+        /invalid login credentials/i.test(error.message)
+          ? "Wrong email or password. Use “Forgot password?” to set a new one."
+          : error.message,
+      );
       return;
     }
     router.push("/admin/dashboard");
@@ -35,6 +40,7 @@ export default function LoginForm() {
       <div className="field">
         <label htmlFor="password">Password</label>
         <input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+        <div className="login-forgot"><Link href="/admin/forgot">Forgot password?</Link></div>
       </div>
       <button className="btn-primary-cta" type="submit" disabled={loading}>
         {loading ? "Signing in…" : "Sign in →"}

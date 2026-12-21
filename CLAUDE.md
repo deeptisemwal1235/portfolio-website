@@ -984,3 +984,12 @@ Scope: the homepage now teaches first and showcases expertise; consulting and pe
 - **`/about`** now ends with Services ("§ Work with me"), Testimonials (still hidden while empty) and Contact ("Say hello."), and emits the Service JSON-LD. FAQs were rewritten for learners (who it's for, where to start, who writes it, is it free, advisory work).
 - **Navbar CTA:** "Let's Talk" → "Start learning" (`/concepts`). The footer tagline, the site meta description, and the expertise card descriptions were reworded to be about knowledge rather than client work. All `/#contact` links now point to `/about#contact`.
 - Left as is: the article author box (still mentions Noida, M.Tech and client work) and the About page body copy.
+
+### Session 18 — 2026-12-21 — Admin forgot-password flow
+
+- `/admin` login has a "Forgot password?" link, and "Invalid login credentials" now points to it.
+- `/admin/forgot` (`ForgotPasswordForm`) calls `resetPasswordForEmail` with `redirectTo` set to `/admin/auth/callback?next=/admin/reset-password`. It shows the same message whether or not the email has an account.
+- `/admin/auth/callback` (route handler) accepts either `?code=` (PKCE, the default email template) or `?token_hash=&type=`, sets the session, and forwards only to `/admin…` paths. A bad or expired link goes to `/admin/forgot?error=link`.
+- `/admin/reset-password` (`ResetPasswordForm`) needs a session. It takes a new password plus confirmation (minimum 10 characters) and calls `updateUser`. The admin nav has a "Password" link to the same page for routine changes.
+- Middleware lets `/admin/forgot` and `/admin/auth/*` through while signed out. It also matches `/`, but only to forward `/?code=…` to the callback, for when the callback isn't in Supabase's redirect allow-list and Supabase falls back to the Site URL. Every other home visit returns early, so the page stays cached.
+- PKCE caveat: open the email link in the same browser that requested it. Supabase's built-in email sender is rate-limited to a few emails per hour.
