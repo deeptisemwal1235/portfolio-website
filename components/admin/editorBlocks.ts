@@ -66,7 +66,41 @@ export const Figcaption = Node.create({
   renderHTML: () => ["figcaption", 0],
 });
 
-export const EDITOR_BLOCKS = [Callout, StatRow, Stat, StatNum, StatLbl, Figure, Figcaption];
+/**
+ * Footnote: an inline marker that carries its own note text.
+ *   <sup class="fn" data-note="Source: CERC order, 2024."></sup>
+ * The editor numbers markers in order with a CSS counter; the public page
+ * turns them into numbered links plus a "Notes" list (lib/footnotes.ts).
+ */
+export const Footnote = Node.create({
+  name: "footnote",
+  group: "inline",
+  inline: true,
+  atom: true,
+  selectable: true,
+  addAttributes: () => ({
+    note: {
+      default: "",
+      parseHTML: (el) => el.getAttribute("data-note") ?? "",
+      renderHTML: (attrs) => ({ "data-note": attrs.note, title: attrs.note }),
+    },
+  }),
+  parseHTML: () => [{ tag: "sup.fn[data-note]" }],
+  renderHTML: ({ HTMLAttributes }) => ["sup", mergeAttributes(HTMLAttributes, { class: "fn" })],
+});
+
+export const EDITOR_BLOCKS = [Callout, StatRow, Stat, StatNum, StatLbl, Figure, Figcaption, Footnote];
+
+/** Note texts in document order, read from the editor's HTML. */
+export function footnotesIn(html: string): string[] {
+  const out: string[] = [];
+  const re = /<sup\b[^>]*\bdata-note="([^"]*)"[^>]*>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html))) {
+    out.push(m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
+  }
+  return out;
+}
 
 const stat = (num: string, lbl: string) => ({
   type: "stat",

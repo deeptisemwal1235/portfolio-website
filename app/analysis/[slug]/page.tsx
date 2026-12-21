@@ -8,6 +8,7 @@ import Link from "next/link";
 import ArticleList from "@/components/ArticleList";
 import ArticleToc from "@/components/ArticleToc";
 import { withHeadingIds } from "@/lib/toc";
+import { withFootnotes } from "@/lib/footnotes";
 import { MarkRead } from "@/components/learn/ReadingProgress";
 import { getPostBySlug, listPublishedPostSlugs, formatPostDate, getRelatedPosts, getPostTopics, getTopicPath } from "@/lib/db";
 import { formatLabel, levelLabel, topicHref } from "@/lib/learning";
@@ -76,7 +77,7 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
   const articleUrl = `${SITE_URL}/analysis/${p.slug}`;
 
   const date = formatPostDate(p.published_at);
-  const body = withHeadingIds(p.content ?? "");
+  const body = withHeadingIds(withFootnotes(p.content ?? ""));
   const thumb = thumbClassFor(p.slug);
   const updated = isMeaningfullyUpdated(p.published_at ?? p.created_at, p.updated_at);
 

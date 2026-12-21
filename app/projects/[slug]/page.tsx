@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ArticleToc from "@/components/ArticleToc";
 import { withHeadingIds } from "@/lib/toc";
+import { withFootnotes } from "@/lib/footnotes";
 import { notFound, permanentRedirect } from "next/navigation";
 import { findSlugRedirect } from "@/lib/slugRedirectsServer";
 import type { Metadata } from "next";
@@ -78,7 +79,7 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
     { name: p.title, url: `${SITE_URL}/projects/${p.slug}` },
   ]);
 
-  const body = withHeadingIds(p.content ?? "");
+  const body = withHeadingIds(withFootnotes(p.content ?? ""));
 
   return (
     <>

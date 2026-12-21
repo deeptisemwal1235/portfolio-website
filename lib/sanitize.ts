@@ -21,6 +21,7 @@ const ALLOWED_ATTR = [
   "src", "alt", "width", "height", "loading",
   "class", "id",
   "colspan", "rowspan",
+  "data-note", // footnote text (lib/footnotes.ts)
 ];
 
 export function sanitizeHtml(html: string): string {

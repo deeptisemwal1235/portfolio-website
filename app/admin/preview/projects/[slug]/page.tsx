@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { withFootnotes } from "@/lib/footnotes";
 import Image from "next/image";
 import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
@@ -48,7 +49,7 @@ export default async function PreviewProjectPage({ params }: { params: { slug: s
       </div>
 
       <main className="detail-body">
-        <article className="container" dangerouslySetInnerHTML={{ __html: p.content ?? "" }} />
+        <article className="container" dangerouslySetInnerHTML={{ __html: withFootnotes(p.content ?? "") }} />
         <div className="container">
           <div className="detail-footer">
             <div>{[p.category, p.year].filter(Boolean).join(" · ")}</div>

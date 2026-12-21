@@ -1060,4 +1060,12 @@ Scope: make the site fast to browse page to page. The CMS now covers content onl
   - **Dashboard:** tiles for articles live, drafts, research live and unread messages. The Articles and Research lists (`components/admin/ContentTable.tsx`) have search, status and format filters, and rows show status, format, level, category, date and topics. A ⋯ menu offers Unpublish / Publish now and "Delete permanently…", which has a clear warning. Publishing a post this way fills in a missing publish date.
   - **Admin menu:** Dashboard · Articles · Research · Topics · Messages (unread count) · View site, with the current page highlighted. Change password and Sign out are under Account.
   - **Phones:** the menu wraps, lists stack, the editor fits the screen width.
-  - Not done: footnotes (a plain numbered list under a "Notes" heading works for now).
+
+### Session 22 — 2026-12-21 — Footnotes in the editor
+
+- **Storage:** each footnote sits inline where it's referenced, as `<sup class="fn" data-note="…">`, holding its own text. No numbering is stored, so moving or deleting text never breaks the order. `data-note` is allowed by the sanitizer (`lib/sanitize.ts`).
+- **Editor** (`Footnote` node in `components/admin/editorBlocks.ts`): the toolbar's **Footnote** button asks for the note and adds it at the cursor. With a footnote selected, the button becomes **Edit note**, and double-clicking a number also edits it (leaving the text empty removes it). Markers are numbered by a CSS counter, and a "Notes" list under the editor shows every note in order.
+- **Pasting from Google Docs or Word:** `[1]`-style references and the footnote list at the bottom are turned into editor footnotes, and the pasted list and its divider are removed (`convertFootnotes` in `lib/cleanPaste.ts`). References and their back-links are told apart by direction: a reference points forward to its note. A reference pasted without its note keeps its number as plain text, and a toast asks for the note to be added.
+- **Public pages** (`lib/footnotes.ts` `withFootnotes`, run before `withHeadingIds` on article, project and admin preview pages): footnotes become numbered superscript links (hover shows the note) and a "Notes" list at the end, with ↩ links back and URLs as links. "Notes" also appears in the table of contents. Styles: `.fn-ref` and `.footnotes` in `globals.css`.
+- Verified locally: sanitizer keeps `data-note` and strips event handlers. Sample Docs and Word pastes convert with no stray divider. Inserting from the toolbar renumbers. The article page renders numbers, the Notes list and links. `tsc` and build pass.
+

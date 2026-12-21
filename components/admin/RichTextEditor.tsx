@@ -7,7 +7,7 @@ import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
 import { Table, TableRow, TableHeader, TableCell } from "@tiptap/extension-table";
 import { cleanPastedHtml } from "@/lib/cleanPaste";
-import { EDITOR_BLOCKS, NEW_STAT_ROW, figureJson } from "@/components/admin/editorBlocks";
+import { EDITOR_BLOCKS, NEW_STAT_ROW, figureJson, footnotesIn } from "@/components/admin/editorBlocks";
 import { useEffect, useState } from "react";
 import { uploadImageToStorage } from "@/lib/storage";
 import { toast } from "sonner";
@@ -42,10 +42,25 @@ export default function RichTextEditor({
     shouldRerenderOnTransaction: true,
     editorProps: {
       attributes: { class: "editor-content" },
+      // Double-click a footnote marker to edit its note (empty = remove it).
+      handleDoubleClickOn: (view, _pos, node, nodePos) => {
+        if (node.type.name !== "footnote") return false;
+        const next = window.prompt("Footnote text (leave empty to remove the footnote):", node.attrs.note as string);
+        if (next === null) return true;
+        const tr = next.trim()
+          ? view.state.tr.setNodeMarkup(nodePos, undefined, { ...node.attrs, note: next.trim() })
+          : view.state.tr.delete(nodePos, nodePos + node.nodeSize);
+        view.dispatch(tr);
+        return true;
+      },
       // Clean up text pasted from Google Docs / Word / Notion.
       transformPastedHTML: (html) =>
         cleanPastedHtml(html, {
           keepImageHost: process.env.NEXT_PUBLIC_SUPABASE_URL,
+          onUnresolvedFootnotes: (n) =>
+            toast.info(
+              `${n} footnote number${n === 1 ? " was" : "s were"} pasted without ${n === 1 ? "its" : "their"} text. Copy the footnotes too, or add them with the Footnote button.`
+            ),
           onDroppedImages: (n) =>
             toast.info(
               `${n} image${n === 1 ? "" : "s"} couldn't be copied. Use the Image button to add ${n === 1 ? "it" : "them"}.`
@@ -87,6 +102,25 @@ export default function RichTextEditor({
     input.click();
   }
 
+  function onFootnote() {
+    if (!editor) return;
+    const editing = editor.isActive("footnote");
+    const prev = editing ? ((editor.getAttributes("footnote").note as string) ?? "") : "";
+    const note = window.prompt(
+      editing ? "Footnote text (leave empty to remove the footnote):" : "Footnote text — a source, a caveat or an aside. It is numbered automatically:",
+      prev
+    );
+    if (note === null) return;
+    const text = note.trim();
+    if (editing) {
+      if (text) editor.chain().focus().updateAttributes("footnote", { note: text }).run();
+      else editor.chain().focus().deleteSelection().run();
+      return;
+    }
+    if (!text) return;
+    editor.chain().focus().insertContent({ type: "footnote", attrs: { note: text } }).run();
+  }
+
   function onAlt() {
     if (!editor) return;
     const prev = (editor.getAttributes("image").alt as string | undefined) ?? "";
@@ -112,6 +146,7 @@ export default function RichTextEditor({
       {label}
     </button>
   );
+  const notes = footnotesIn(value);
   const sep = <span className="editor-sep" aria-hidden="true" />;
   const inCallout = editor.isActive("callout");
 
@@ -132,6 +167,7 @@ export default function RichTextEditor({
         {sep}
         {btn(false, onImage, "Figure", "Upload an image with alt text and a caption")}
         {editor.isActive("image") && btn(false, onAlt, "Alt text", "Edit the selected image’s alt text")}
+        {btn(editor.isActive("footnote"), onFootnote, editor.isActive("footnote") ? "Edit note" : "Footnote", "Add a numbered footnote at the cursor (double-click one to edit it)")}
         {btn(false, () => editor.chain().focus().insertContent(NEW_STAT_ROW).run(), "Stats", "Insert a row of three key figures")}
         {btn(false, () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), "Table", "Insert a table")}
         {btn(false, () => editor.chain().focus().setHorizontalRule().run(), "—", "Divider line")}
@@ -151,6 +187,15 @@ export default function RichTextEditor({
         </span>
       </div>
       <EditorContent editor={editor} />
+      {notes.length > 0 && (
+        <div className="editor-notes">
+          <span className="editor-notes-title">Notes · shown at the end of the page</span>
+          <ol>
+            {notes.map((n, i) => <li key={i}>{n}</li>)}
+          </ol>
+          <span className="editor-notes-hint">Double-click a number in the text to edit or remove its note.</span>
+        </div>
+      )}
     </div>
   );
 }

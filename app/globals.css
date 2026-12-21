@@ -954,3 +954,15 @@ html { scroll-padding-top: 96px; }
 .contact-sent h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3vw, 34px); line-height: 1.15; }
 .contact-sent p { margin-top: 12px; font-size: 16px; line-height: 1.6; color: rgba(250,244,234,0.78); max-width: 46ch; }
 .btn-link-light { margin-top: 20px; background: none; border: 0; padding: 0; color: var(--accent-soft); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Footnotes (lib/footnotes.ts) */
+.detail-body sup.fn-ref { font-size: 0.7em; line-height: 0; margin-left: 1px; }
+.detail-body sup.fn-ref a { font-family: var(--mono); font-weight: 600; color: var(--accent-deep); text-decoration: none; padding: 0 2px; border-radius: 3px; }
+.detail-body sup.fn-ref a:hover, .detail-body sup.fn-ref a:focus-visible { background: var(--accent-glow); }
+.detail-body .footnotes { margin-top: 56px; padding-top: 8px; border-top: 1px solid var(--rule-2); }
+.detail-body .footnotes h2 { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 14px; }
+.detail-body .footnotes ol { list-style: decimal; margin: 0 0 0 22px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.detail-body .footnotes li { margin-bottom: 10px; padding-left: 4px; }
+.detail-body .footnotes li a { overflow-wrap: anywhere; }
+.detail-body .footnotes li:target, .detail-body sup.fn-ref:target a { background: var(--accent-glow); }
+.detail-body .fn-back { text-decoration: none; margin-left: 4px; }
