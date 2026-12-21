@@ -165,7 +165,7 @@ export async function getRelatedPosts(
 export function formatPostDate(iso: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
-  return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 }
 
 // ---------------------------------------------------------------------------

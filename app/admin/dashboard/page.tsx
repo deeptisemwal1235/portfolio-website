@@ -60,7 +60,7 @@ export default async function DashboardPage() {
 
         <section className="admin-card">
           <div className="admin-card-head">
-            <h2>Analysis</h2>
+            <h2>Articles</h2>
             <div style={{ display: "flex", gap: 10 }}>
               <Link className="btn-link" href="/admin/analysis/order">Reorder</Link>
               <Link className="btn-primary-cta" href="/admin/analysis/new">+ New article</Link>
@@ -78,7 +78,7 @@ export default async function DashboardPage() {
                   <tr key={p.id}>
                     <td className="title">{p.title}</td>
                     <td>{p.category ?? "—"}</td>
-                    <td>{p.published_at ? new Date(p.published_at).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "—"}</td>
+                    <td>{p.published_at ? new Date(p.published_at).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "—"}</td>
                     <td><span className={`status-pill ${p.published ? "published" : "draft"}`}>{p.published ? "Published" : "Draft"}</span></td>
                     <td style={{ textAlign: "right" }}>
                       <a

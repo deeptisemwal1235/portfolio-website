@@ -1020,3 +1020,13 @@ Scope: make the site fast to browse page to page. The CMS now covers content onl
 - **In-app navigation:** nav links, the nav CTA, the hero CTAs, the "Back to projects" links and the About "See research & projects" button are now `next/link` (prefetched, no full page reload). It used to be plain `<a>`, which reloaded everything on each click. `NavScroll` adds `html.no-reveal` before paint on the first route change, so `.reveal` fade-ins only run on the landing page.
 - **Gotcha:** a local `.next/cache` (Next's fetch data cache) can serve stale Supabase rows to `generateStaticParams`. Run `rm -rf .next` before a local build if slugs look out of date. On Vercel, `revalidatePath` purges it.
 - Verified locally: home, About, `/analysis`, `/concepts`, `/projects`, `/skills` are ○ static, detail pages are ● pre-built, and nav clicks swap pages in ~0.2s on the same document with no hidden `.reveal` blocks.
+
+### Session 21 — 2026-12-21 — UX audit + Phase 1 tidy-up
+
+- UX audit and 6-phase upgrade plan in `docs/ux-upgrade-plan.md`. Decisions: site text stays in code (no admin Settings page), every key term gets a definition page, and contact gets its own `/contact` page plus a contact section at the end of home.
+- Phase 1 shipped:
+  - **Dates in India time:** every date formatter passes `timeZone: "Asia/Kolkata"`. Articles were stored as midnight IST (18:30 UTC the day before), so the article page said "Jan 2026" while the list said "Feb 2026".
+  - **Related reading:** now uses `ArticleList` rows (no excerpts) instead of the old card grid.
+  - **Names:** "Skills" → "Key terms" in the nav, pages, home section and admin (URLs stay `/skills`). "Work" → "Research" in the nav. Admin "Analysis" → "Articles", and so is the RSS feed title.
+  - **Label sizes:** mono labels at least 11px with tighter tracking (eyebrow 11.5px / 0.16em).
+  - **Admin a11y:** editor labels are linked to their inputs.

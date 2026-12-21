@@ -20,7 +20,7 @@ export default function TopicPage({
 }) {
   const isSkill = topic.kind === "skill";
   const indexHref = isSkill ? "/skills" : "/concepts";
-  const indexName = isSkill ? "Skills" : "Concepts";
+  const indexName = isSkill ? "Key terms" : "Concepts";
   const crumbs = breadcrumbJsonLd([
     { name: "Home", url: SITE_URL },
     { name: indexName, url: `${SITE_URL}${indexHref}` },
@@ -35,7 +35,7 @@ export default function TopicPage({
         <div className="container">
           <Link className="back-link" href={indexHref}>← All {indexName.toLowerCase()}</Link>
           <span className="eyebrow">
-            {isSkill ? "§ Skill" : "§ Concept"}
+            {isSkill ? "§ Key term" : "§ Concept"}
             {parent && <> · <Link href={topicHref(parent)}>{parent.name}</Link></>}
           </span>
           {isSkill && topic.short_name ? (
@@ -49,7 +49,7 @@ export default function TopicPage({
           {topic.summary && <p className="lede">{topic.summary}</p>}
           {subtopics.length > 0 && (
             <div className="topic-chips">
-              <span className="eyebrow">Skills in this concept</span>
+              <span className="eyebrow">Key terms in this concept</span>
               {subtopics.map((c) => (
                 <Link className="term-chip" href={topicHref(c)} key={c.id}>
                   {c.short_name ?? c.name}

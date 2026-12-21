@@ -4,6 +4,7 @@ import Image from "next/image";
 import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
 import Link from "next/link";
+import ArticleList from "@/components/ArticleList";
 import { getPostBySlug, listPublishedPostSlugs, formatPostDate, getRelatedPosts, getPostTopics, getTopicPath } from "@/lib/db";
 import { formatLabel, levelLabel, topicHref } from "@/lib/learning";
 import ShareButtons from "@/components/ShareButtons";
@@ -170,24 +171,18 @@ export default async function AnalysisDetailPage({ params }: { params: { slug: s
           <div className="container">
             <aside className="related-posts">
               <h2 className="related-heading">Related reading</h2>
-              <div className="analysis-grid">
-                {related.map((r) => (
-                  <Link className="article" href={`/analysis/${r.slug}`} key={r.slug}>
-                    <div className="article-meta">
-                      <span className="cat">{r.category}</span>
-                      <span>
-                        {r.published_at && (
-                          <time dateTime={r.published_at}>{formatPostDate(r.published_at)}</time>
-                        )}
-                        {r.read_time ? ` · ${r.read_time}` : ""}
-                      </span>
-                    </div>
-                    <h3>{r.title}</h3>
-                    {r.excerpt && <p>{r.excerpt}</p>}
-                    <span className="read">Read article <span className="arr">↗</span></span>
-                  </Link>
-                ))}
-              </div>
+              <ArticleList
+                featured={false}
+                posts={related.map((r) => ({
+                  slug: r.slug,
+                  title: r.title,
+                  category: r.category,
+                  excerpt: null,
+                  read_time: r.read_time,
+                  published_at: r.published_at,
+                  format: r.format ?? null,
+                }))}
+              />
             </aside>
           </div>
         )}

@@ -25,7 +25,7 @@ export default function MessagesList({ rows: initial }: { rows: Row[] }) {
   function fmt(iso: string) {
     return new Date(iso).toLocaleString("en-IN", {
       day: "2-digit", month: "short", year: "numeric",
-      hour: "2-digit", minute: "2-digit",
+      hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata",
     });
   }
 

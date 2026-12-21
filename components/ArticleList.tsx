@@ -17,7 +17,7 @@ export type ArticleListPost = {
 // pulling the Supabase client into their bundle.
 function monthYear(iso: string | null): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 }
 
 function Meta({ p, withCategory }: { p: ArticleListPost; withCategory: boolean }) {

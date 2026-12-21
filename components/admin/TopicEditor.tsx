@@ -114,7 +114,7 @@ export default function TopicEditor({
         {(["concept", "skill"] as const).map((k) => (
           <label key={k} className={`topic-option${form.kind === k ? " on" : ""}`}>
             <input type="radio" name="kind" checked={form.kind === k} onChange={() => update("kind", k)} />
-            {k === "concept" ? "Concept — a broad topic (e.g. Tariff Orders)" : "Skill — a key term (e.g. RTM)"}
+            {k === "concept" ? "Concept — a broad topic (e.g. Tariff Orders)" : "Key term (e.g. RTM)"}
           </label>
         ))}
       </fieldset>

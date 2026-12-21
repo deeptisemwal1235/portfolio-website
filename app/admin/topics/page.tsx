@@ -22,7 +22,7 @@ export default async function TopicsAdminPage() {
       <AdminNav />
       <main className="admin-main">
         <h1>Topics</h1>
-        <div className="subtitle">Concepts and skills — each has its own page and learning path</div>
+        <div className="subtitle">Concepts and key terms — each has its own page and learning path</div>
         {error && (
           <p className="admin-warning">
             Topics aren&apos;t set up in the database yet. Run
@@ -35,7 +35,7 @@ export default async function TopicsAdminPage() {
           return (
             <section className="admin-card" key={k}>
               <div className="admin-card-head">
-                <h2>{k === "concept" ? "Concepts" : "Skills"}</h2>
+                <h2>{k === "concept" ? "Concepts" : "Key terms"}</h2>
                 <Link className="btn-primary-cta" href={`/admin/topics/new?kind=${k}`}>
                   + New {k}
                 </Link>

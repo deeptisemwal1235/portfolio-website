@@ -25,7 +25,7 @@ export default async function LearnSkills() {
         <SkillGrid skills={skills.slice(0, 8)} concepts={concepts} counts={counts} />
         {skills.length > 8 && (
           <div style={{ marginTop: 36, textAlign: "right" }}>
-            <Link href="/skills" className="btn btn-ghost">All skills <span className="arr">↗</span></Link>
+            <Link href="/skills" className="btn btn-ghost">All key terms <span className="arr">↗</span></Link>
           </div>
         )}
       </div>

@@ -282,31 +282,32 @@ export default function ContentEditor({
       )}
       <div className="row">
         <div>
-          <label>Title</label>
-          <input type="text" value={form.title} onChange={(e) => onTitleChange(e.target.value)} />
+          <label htmlFor="ce-title">Title</label>
+          <input id="ce-title" type="text" value={form.title} onChange={(e) => onTitleChange(e.target.value)} />
         </div>
         <div>
-          <label>Slug</label>
+          <label htmlFor="ce-slug">Slug</label>
           <div style={{ display: "flex", gap: 8 }}>
-            <input type="text" value={form.slug} onChange={(e) => onSlugChange(e.target.value)} />
+            <input id="ce-slug" type="text" value={form.slug} onChange={(e) => onSlugChange(e.target.value)} />
             <button type="button" className="btn-link" onClick={autoSlug}>From title</button>
           </div>
         </div>
       </div>
 
       <div>
-        <label>Excerpt / standfirst</label>
-        <textarea value={form.excerpt} onChange={(e) => update("excerpt", e.target.value)} rows={2} />
+        <label htmlFor="ce-excerpt">Excerpt / standfirst</label>
+        <textarea id="ce-excerpt" value={form.excerpt} onChange={(e) => update("excerpt", e.target.value)} rows={2} />
       </div>
 
       <div className="row">
         <div>
-          <label>Category</label>
-          <input type="text" value={form.category} onChange={(e) => update("category", e.target.value)} placeholder={kind === "projects" ? "Project · Wind" : "Carbon"} />
+          <label htmlFor="ce-category">Category</label>
+          <input id="ce-category" type="text" value={form.category} onChange={(e) => update("category", e.target.value)} placeholder={kind === "projects" ? "Project · Wind" : "Carbon"} />
         </div>
         <div>
-          <label>Tags (comma-separated)</label>
+          <label htmlFor="ce-tags">Tags (comma-separated)</label>
           <input
+            id="ce-tags"
             type="text"
             value={form.tags}
             onChange={(e) => update("tags", e.target.value)}
@@ -332,13 +333,14 @@ export default function ContentEditor({
       <div className="row">
         {kind === "projects" ? (
           <div>
-            <label>Year</label>
-            <input type="number" value={form.year ?? ""} onChange={(e) => update("year", e.target.value ? parseInt(e.target.value) : null)} />
+            <label htmlFor="ce-year">Year</label>
+            <input id="ce-year" type="number" value={form.year ?? ""} onChange={(e) => update("year", e.target.value ? parseInt(e.target.value) : null)} />
           </div>
         ) : (
           <div>
-            <label>Publish date</label>
+            <label htmlFor="ce-date">Publish date</label>
             <input
+              id="ce-date"
               type="date"
               value={form.published_at ? form.published_at.slice(0, 10) : ""}
               onChange={(e) => update("published_at", e.target.value ? new Date(e.target.value).toISOString() : null)}
@@ -346,9 +348,9 @@ export default function ContentEditor({
           </div>
         )}
         <div>
-          <label>Read time</label>
+          <label htmlFor="ce-read">Read time</label>
           <div style={{ display: "flex", gap: 8 }}>
-            <input type="text" value={form.read_time} onChange={(e) => update("read_time", e.target.value)} placeholder="Auto-calc on save" />
+            <input id="ce-read" type="text" value={form.read_time} onChange={(e) => update("read_time", e.target.value)} placeholder="Auto-calc on save" />
             <button
               type="button"
               className="btn-link"
@@ -386,7 +388,7 @@ export default function ContentEditor({
               <legend>Topics — where this article appears</legend>
               {(["concept", "skill"] as const).map((k) => (
                 <div className="topic-picker-group" key={k}>
-                  <span className="topic-picker-label">{k === "concept" ? "Concepts" : "Skills"}</span>
+                  <span className="topic-picker-label">{k === "concept" ? "Concepts" : "Key terms"}</span>
                   <div className="topic-picker-options">
                     {topics.filter((t) => t.kind === k).map((t) => {
                       const on = (form.topic_ids ?? []).includes(t.id);

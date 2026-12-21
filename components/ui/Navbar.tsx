@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const LINKS = [
-  // Learning hub pages are real routes; "Work" is an anchor on the home page.
+  // Learning hub pages are real routes; "Research" is an anchor on the home page.
   { href: "/concepts", label: "Concepts", absolute: true },
-  { href: "/skills", label: "Skills", absolute: true },
+  { href: "/skills", label: "Key terms", absolute: true },
   { href: "/analysis", label: "Articles", absolute: true },
-  { href: "#projects", label: "Work" },
+  { href: "#projects", label: "Research" },
   { href: "/about", label: "About", absolute: true },
 ];
 
