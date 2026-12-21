@@ -22,7 +22,7 @@ export default async function LearnConcepts() {
           </div>
           <p className="lede">{s.section_concepts_lede}</p>
         </div>
-        <ConceptGrid concepts={concepts} skills={skills} counts={counts} />
+        <ConceptGrid concepts={concepts} skills={skills} counts={counts} compact />
         <div style={{ marginTop: 36, textAlign: "right" }}>
           <Link href="/concepts" className="btn btn-ghost">All concepts <span className="arr">↗</span></Link>
         </div>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getSettings } from "@/lib/settings";
 
 const GLYPHS = [
@@ -53,9 +52,6 @@ export default async function Skills() {
               <p>{c.desc}</p>
             </article>
           ))}
-        </div>
-        <div style={{ marginTop: 36, textAlign: "right" }}>
-          <Link href="/about" className="btn btn-ghost">About Deepti <span className="arr">↗</span></Link>
         </div>
       </div>
     </section>

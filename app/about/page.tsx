@@ -7,7 +7,7 @@ import { getSettings } from "@/lib/settings";
 import { JsonLd, faqJsonLd, servicesJsonLd } from "@/lib/jsonLd";
 import Services from "@/components/sections/Services";
 import Testimonials from "@/components/sections/Testimonials";
-import Contact from "@/components/sections/Contact";
+import Skills from "@/components/sections/Skills";
 
 
 export const metadata: Metadata = {
@@ -61,7 +61,6 @@ export default async function AboutPage() {
           <Section html={s.about_experience_html} />
           <Section html={s.about_education_html} />
           <Section html={s.about_certifications_html} />
-          <Section html={s.about_skills_html} />
 
           {faqs.length > 0 && (
             <section className="faq-section" aria-labelledby="faq-heading">
@@ -81,17 +80,17 @@ export default async function AboutPage() {
               a financing model, a tariff strategy — I&apos;d like to hear about it.
             </p>
             <div className="hero-actions" style={{ marginTop: 20 }}>
-              <a className="btn btn-primary" href="#contact">Send a note ↗</a>
+              <Link className="btn btn-primary" href="/contact">Send a note ↗</Link>
               <Link className="btn btn-ghost" href="/#projects">See research &amp; projects</Link>
             </div>
           </div>
         </div>
       </main>
 
-      {/* Moved here from the home page, which is now learning-first. */}
+      {/* Expertise moved here from the home page; contact has its own page. */}
+      <Skills />
       <Services />
       <Testimonials />
-      <Contact />
 
       <Footer />
     </>

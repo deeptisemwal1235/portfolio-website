@@ -21,7 +21,7 @@ export default async function Services() {
         </div>
         <div className="services-list">
           {rows.map((r) => (
-            <a className="service reveal" href="#contact" key={r.num}>
+            <a className="service reveal" href="/contact" key={r.num}>
               <span className="service-num">{r.num}</span>
               <h3 className="service-title">{r.title}</h3>
               <p className="service-desc">{r.desc}</p>

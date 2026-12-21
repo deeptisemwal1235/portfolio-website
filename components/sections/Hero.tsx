@@ -1,16 +1,12 @@
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
-import { getPublishedPosts, listTopics } from "@/lib/db";
+import { getPublishedPosts } from "@/lib/db";
+import { START_HERE } from "@/lib/content/site";
 import { formatLabel, levelLabel } from "@/lib/learning";
 
 export default async function Hero() {
-  const [s, posts, concepts] = await Promise.all([
-    getSettings(),
-    getPublishedPosts(),
-    listTopics("concept"),
-  ]);
+  const [s, posts] = await Promise.all([getSettings(), getPublishedPosts()]);
   const featured = posts[0];
-  const starts = concepts.slice(0, 3);
 
   return (
     <header className="hero" id="top">
@@ -52,22 +48,23 @@ export default async function Hero() {
                 <span className="hero-feature-more">Read it <span className="arr">↗</span></span>
               </Link>
             )}
-            {starts.length > 0 && (
-              <div className="hero-starts">
-                <span className="hero-panel-label">Or start with a concept</span>
-                <ol>
-                  {starts.map((t, i) => (
-                    <li key={t.id}>
-                      <Link href={`/concepts/${t.slug}`}>
-                        <span className="hero-start-num">{String(i + 1).padStart(2, "0")}</span>
-                        <span className="hero-start-name">{t.name}</span>
-                        <span className="arr" aria-hidden="true">→</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
+            <div className="hero-starts">
+              <span className="hero-panel-label">New here? Start with a path</span>
+              <ol>
+                {START_HERE.map((p, i) => (
+                  <li key={p.href}>
+                    <Link href={p.href}>
+                      <span className="hero-start-num">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="hero-start-name">
+                        {p.title}
+                        <span className="hero-start-note">{p.note}</span>
+                      </span>
+                      <span className="arr" aria-hidden="true">→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </aside>
         </div>
       </div>

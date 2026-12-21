@@ -1,7 +1,8 @@
 import ContactForm from "@/components/ContactForm";
 import { getSettings } from "@/lib/settings";
 
-export default async function Contact() {
+export default async function Contact({ as = "h2" }: { as?: "h1" | "h2" }) {
+  const Heading = as;
   const s = await getSettings();
   return (
     <section className="s contact" id="contact">
@@ -9,7 +10,7 @@ export default async function Contact() {
         <div className="section-head">
           <div>
             <span className="section-num">{s.section_contact_eyebrow}</span>
-            <h2 dangerouslySetInnerHTML={{ __html: s.section_contact_title_html }} />
+            <Heading dangerouslySetInnerHTML={{ __html: s.section_contact_title_html }} />
           </div>
           <p className="lede">{s.section_contact_lede}</p>
         </div>

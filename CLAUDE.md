@@ -1030,3 +1030,10 @@ Scope: make the site fast to browse page to page. The CMS now covers content onl
   - **Names:** "Skills" → "Key terms" in the nav, pages, home section and admin (URLs stay `/skills`). "Work" → "Research" in the nav. Admin "Analysis" → "Articles", and so is the RSS feed title.
   - **Label sizes:** mono labels at least 11px with tighter tracking (eyebrow 11.5px / 0.16em).
   - **Admin a11y:** editor labels are linked to their inputs.
+- Phase 2 shipped (structure and home page):
+  - **Menu:** Concepts · Key terms · Articles · Research (now `/projects`) · About, with a **Contact →** button (was "Start learning").
+  - **`/contact`:** new page; the dark Contact section is the whole page (`Contact` takes `as="h1"`). Every old `/about#contact` link now points here, and it's in the sitemap.
+  - **Home order:** Hero → Concepts → Key terms → Latest articles → Research → **About strip** (`components/sections/AboutStrip.tsx`, copy in `ABOUT_STRIP`) → **Contact**. The hero panel's "Or start with a concept" list is now three beginner paths (`START_HERE` in `lib/content/site.ts`) instead of a separate Start here section.
+  - **Expertise** cards moved from home to About, replacing the "Core expertise" bullet list. The Contact section was removed from About, and its CTA links to `/contact`.
+  - **Concept cards on phones (home only):** two per row, title and count only (`ConceptGrid compact`). The section went from about 3 screens to 1.
+  - **Footer:** brand and tagline, Learn and Site link columns, email and social links, RSS, and back to top.

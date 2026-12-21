@@ -26,7 +26,7 @@ export const SITE = {
   section_terms_eyebrow: "§ 02 — Key terms",
   section_terms_title_html: "Key <em>terms.</em>",
   section_terms_lede: "The terms that come up in every tariff order, market report and interview — each with its own set of articles.",
-  section_skills_eyebrow: "§ 05 — Expertise",
+  section_skills_eyebrow: "§ Expertise",
   section_skills_title_html: "Areas of <em>expertise.</em>",
   section_skills_lede: "The six areas Deepti researches and writes about. Each one feeds the concepts, learning paths and articles on this site.",
   section_services_eyebrow: "§ Work with me",
@@ -90,5 +90,19 @@ export const SITE = {
   faq_4_q: "Is the content free?",
   faq_4_a: "Yes. Every concept, learning path and article is free to read.",
   faq_5_q: "Does Deepti take on advisory or research work?",
-  faq_5_a: "Yes, a small number of projects alongside the writing: regulatory reads, market and tariff analysis, and research collaborations. Use the contact form on this page to get in touch.",
+  faq_5_a: "Yes, a small number of projects alongside the writing: regulatory reads, market and tariff analysis, and research collaborations. Use the contact page to get in touch.",
+} as const;
+
+/** Home hero panel: three beginner paths, each opening a concept's learning path. */
+export const START_HERE = [
+  { title: "How electricity is priced", href: "/concepts/tariff-orders", note: "Tariff orders" },
+  { title: "How power is traded", href: "/concepts/energy-markets", note: "Energy markets" },
+  { title: "The energy transition", href: "/concepts/renewable-energy", note: "Renewable energy" },
+] as const;
+
+/** Home: short "about the author" strip above the contact section. */
+export const ABOUT_STRIP = {
+  eyebrow: "§ 05 — Who writes this",
+  title_html: "Hi, I’m <em>Deepti.</em>",
+  body: "An electrical engineer with a Master’s in Energy Policy & Regulations from IIT Gandhinagar, now researching India’s power sector at GPRD. Every concept, path and article here is written by me.",
 } as const;

@@ -12,13 +12,16 @@ export function ConceptGrid({
   concepts,
   skills,
   counts,
+  compact = false,
 }: {
   concepts: TopicRow[];
   skills: TopicRow[];
   counts: Record<string, number>;
+  /** Home page: two small cards per row on phones, no summaries. */
+  compact?: boolean;
 }) {
   return (
-    <div className="topic-grid">
+    <div className={`topic-grid${compact ? " topic-grid--compact" : ""}`}>
       {concepts.map((c, i) => {
         const kids = skills.filter((s) => s.parent_id === c.id);
         return (

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getSettings } from "@/lib/settings";
 
 export default async function Footer() {
@@ -10,20 +11,48 @@ export default async function Footer() {
 
   return (
     <footer className="footer">
-      <div className="container footer-inner">
-        <div>© <span data-year></span> Deepti Semwal · All rights reserved</div>
-        {links.length > 0 && (
-          <ul className="footer-social" aria-label="Social profiles">
-            {links.map((l) => (
-              <li key={l.label}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={l.label}>
-                  {l.icon}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div>India’s energy sector, one concept at a time.</div>
+      <div className="container">
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <Link className="footer-logo" href="/">
+              <span className="logo-mark"><em>DS</em></span>
+              <span className="footer-name">Deepti Semwal</span>
+            </Link>
+            <p>India’s energy sector, one concept at a time.</p>
+          </div>
+          <nav className="footer-col" aria-label="Learn">
+            <span className="footer-head">Learn</span>
+            <Link href="/concepts">Concepts</Link>
+            <Link href="/skills">Key terms</Link>
+            <Link href="/analysis">Articles</Link>
+            <Link href="/projects">Research</Link>
+          </nav>
+          <nav className="footer-col" aria-label="Site">
+            <span className="footer-head">Site</span>
+            <Link href="/about">About</Link>
+            <Link href="/contact">Contact</Link>
+            <a href="/feed.xml">RSS feed</a>
+          </nav>
+          <div className="footer-col">
+            <span className="footer-head">Get in touch</span>
+            {settings.contact_email && <a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a>}
+            {links.length > 0 && (
+              <ul className="footer-social" aria-label="Social profiles">
+                {links.map((l) => (
+                  <li key={l.label}>
+                    <a href={l.url} target="_blank" rel="noopener noreferrer" aria-label={l.label}>
+                      {l.icon}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© <span data-year></span> Deepti Semwal · All rights reserved</span>
+          <a href="#top" className="footer-top">Back to top ↑</a>
+        </div>
       </div>
     </footer>
   );

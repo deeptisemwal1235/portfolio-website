@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const LINKS = [
-  // Learning hub pages are real routes; "Research" is an anchor on the home page.
   { href: "/concepts", label: "Concepts", absolute: true },
   { href: "/skills", label: "Key terms", absolute: true },
   { href: "/analysis", label: "Articles", absolute: true },
-  { href: "#projects", label: "Research" },
+  { href: "/projects", label: "Research", absolute: true },
   { href: "/about", label: "About", absolute: true },
 ];
 
@@ -78,7 +77,7 @@ export default function Navbar({ home = true }: { home?: boolean }) {
               </li>
             ))}
           </ul>
-          <Link className="nav-cta" href="/concepts">Start learning →</Link>
+          <Link className="nav-cta" href="/contact">Contact →</Link>
 
           <button
             ref={burgerRef}
@@ -114,8 +113,8 @@ export default function Navbar({ home = true }: { home?: boolean }) {
             </li>
           ))}
         </ul>
-        <Link className="nav-drawer-cta" href="/concepts" onClick={() => setOpen(false)}>
-          Start learning →
+        <Link className="nav-drawer-cta" href="/contact" onClick={() => setOpen(false)}>
+          Contact →
         </Link>
       </div>
     </>

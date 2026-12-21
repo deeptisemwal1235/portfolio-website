@@ -25,7 +25,7 @@ export async function GET() {
 Portfolio site of Deepti Semwal — published analysis on India's energy sector, selected technical projects (wind, BESS, MPPT), and service offerings (regulatory consultation, RE income projection, energy-consumption analysis).
 
 - [About Deepti](${SITE_URL}/about)
-- [Contact](${SITE_URL}/about#contact): deeptisemwal1235@gmail.com
+- [Contact](${SITE_URL}/contact): deeptisemwal1235@gmail.com
 
 ## Analysis (blog)
 
