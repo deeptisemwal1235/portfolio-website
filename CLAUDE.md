@@ -975,6 +975,13 @@ Verified: `npx tsc --noEmit` clean, `npm run build` green.
   - Tried and rejected: `preload: false` on JetBrains Mono (the font swap caused a 0.23 CLS on the hero now that it is visible immediately), and `content-visibility: auto` on sections (no measurable gain, and `/#contact` landed about 240px off).
 
 
+### Session 16 — 2026-12-20 — GPRD micro-wind report published
+
+- Deepti's GPRD internship report blog ("Micro wind in Gujarat: what two years of wind data say", from a Claude Doc) was converted to site HTML. It covers 5 findings, 3 tables, 2 recommendation lists, credits and sources. Its 7 charts and maps were taken from the Doc's .docx export and uploaded to `portfolio-media/posts/micro-wind-gujarat/fig-*.png`. It was first inserted as a Research / Intermediate article and linked to the Renewable Energy and CUF learning paths.
+- The filler project `micro-wind-turbine-cost-benefit-2025` (prototype text about a Tamil Nadu site) was rewritten as a short summary of the same report, linking to the article.
+- CSS: `.detail-body figure.figure img` styles article figures that carry a real image, not the striped placeholder frame.
+- Both were superseded in Session 19: the report became a project, and the filler project and the article copy were deleted.
+
 ### Session 17 — 2026-12-21 — Learning-first homepage
 
 Scope: the homepage now teaches first and showcases expertise; consulting and personal details moved to `/about`. No migrations. New copy was written to `site_settings` (so it stays editable) and mirrored in `SETTING_DEFAULTS`.
@@ -993,6 +1000,9 @@ Scope: the homepage now teaches first and showcases expertise; consulting and pe
 - `/admin/reset-password` (`ResetPasswordForm`) needs a session. It takes a new password plus confirmation (minimum 10 characters) and calls `updateUser`. The admin nav has a "Password" link to the same page for routine changes.
 - Middleware lets `/admin/forgot` and `/admin/auth/*` through while signed out. It also matches `/`, but only to forward `/?code=…` to the callback, for when the callback isn't in Supabase's redirect allow-list and Supabase falls back to the Site URL. Every other home visit returns early, so the page stays cached.
 - PKCE caveat: open the email link in the same browser that requested it. Supabase's built-in email sender is rate-limited to a few emails per hour.
+
+### Session 19 — 2026-12-21 — Articles list, covers, research grid, micro-wind move
+
 - **Article list redesign:** `/analysis` and the home "Latest articles" section now use `components/ArticleList.tsx`: the newest article as one featured card (title, 3-line excerpt, meta, and a tinted panel with the category in italic serif, or the cover image when one is set), then a list with one row per article (date · title · category / format / read time · arrow) and no excerpts. A filtered view drops the featured card. Filter chips are borderless until hovered, show counts only above 1, and become one swipeable row on phones. Home shows 5 articles (featured + 4) and "See all" appears when there are more. The old `.analysis-grid` / `.article` card styles are still used by the "Related reading" block on article pages.
 - **Article cover images (content, in Supabase):** all 7 posts now have a `cover_image_url`, replacing the "[ article cover · 21:9 ]" placeholder. They are free Unsplash photos (the Unsplash License allows free use with no attribution), cropped to 1600×686 WebP and recompressed to 33–232 KB, stored at `portfolio-media/covers/<slug>.webp` with a one-year cache header. `next/image` serves them as resized AVIF/WebP. To change one, upload a new cover in the admin editor.
 - **Research section grid:** `.project-grid` is now three equal columns (two on tablet, one on phone) with 3:2 thumbnails. It used to be a 7/5/12 masonry where the third card spanned the full width. On 1440×900 the heading and all three cards fit on one screen. The `/projects` index uses the same grid.
