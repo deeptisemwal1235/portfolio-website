@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import AdminNav from "@/components/admin/AdminNav";
 import ContentEditor from "@/components/admin/ContentEditor";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { listAllTags } from "@/lib/db";
@@ -16,7 +15,6 @@ export default async function EditProjectPage({ params }: { params: { id: string
 
   return (
     <>
-      <AdminNav />
       <main className="admin-main">
         <h1>Edit project</h1>
         <div className="subtitle">{data.title}</div>

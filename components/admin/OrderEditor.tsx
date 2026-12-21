@@ -89,7 +89,7 @@ export default function OrderEditor({
           return;
         }
       }
-      await refreshSite();
+      await refreshSite({ type: topicId ? "topic" : table === "posts" ? "post" : "project" });
       toast.success("Order saved — live site updated");
       router.push(returnTo);
       router.refresh();

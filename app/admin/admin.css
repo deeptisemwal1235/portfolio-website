@@ -394,3 +394,12 @@
 .editor-notes-hint { text-transform: none; letter-spacing: 0; display: block; margin-top: 8px; }
 .editor-notes ol { list-style: decimal; margin: 8px 0 0 22px; font-size: 14px; line-height: 1.5; }
 .editor-notes li { margin-bottom: 4px; }
+
+/* Loading skeleton (app/admin/(cms)/loading.tsx) */
+.skel { background: linear-gradient(90deg, var(--bg-2) 0%, var(--bg-3) 50%, var(--bg-2) 100%); background-size: 200% 100%; border-radius: 6px; animation: skel 1.2s ease-in-out infinite; }
+.skel-title { width: 280px; height: 44px; margin-bottom: 12px; }
+.skel-sub { width: 200px; height: 12px; margin-bottom: 32px; }
+.skel-row { height: 18px; margin: 14px 0; }
+.skel-row.short { width: 60%; }
+@keyframes skel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }

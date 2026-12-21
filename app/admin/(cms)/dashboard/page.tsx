@@ -1,5 +1,4 @@
 import Link from "next/link";
-import AdminNav from "@/components/admin/AdminNav";
 import ContentTable, { type ContentRow } from "@/components/admin/ContentTable";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -41,7 +40,6 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <AdminNav />
       <main className="admin-main">
         <div className="dash-head">
           <div>

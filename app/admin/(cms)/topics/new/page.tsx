@@ -1,4 +1,3 @@
-import AdminNav from "@/components/admin/AdminNav";
 import TopicEditor from "@/components/admin/TopicEditor";
 import { listAllTopicsForAdmin } from "@/lib/db";
 
@@ -9,7 +8,6 @@ export default async function NewTopicPage({ searchParams }: { searchParams: { k
   const kind = searchParams.kind === "skill" ? "skill" : "concept";
   return (
     <>
-      <AdminNav />
       <main className="admin-main">
         <h1>New {kind}</h1>
         <div className="subtitle">It gets its own page with a learning path of articles</div>

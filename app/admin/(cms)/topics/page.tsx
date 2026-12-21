@@ -1,5 +1,4 @@
 import Link from "next/link";
-import AdminNav from "@/components/admin/AdminNav";
 import DeleteRowButton from "@/components/admin/DeleteRowButton";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { listAllTopicsForAdmin } from "@/lib/db";
@@ -19,7 +18,6 @@ export default async function TopicsAdminPage() {
 
   return (
     <>
-      <AdminNav />
       <main className="admin-main">
         <h1>Topics</h1>
         <div className="subtitle">Concepts and key terms — each has its own page and learning path</div>

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import TopicPage from "@/components/learn/TopicPage";
-import { getTopicBySlug, getTopicPath, listPublishedTopicSlugs, listTopics } from "@/lib/db";
+import { getTopicBySlug, getTopicPageData, listPublishedTopicSlugs } from "@/lib/db";
 import { SITE_URL } from "@/lib/jsonLd";
 
 export const revalidate = 86400; // daily safety net; admin saves refresh pages instantly (app/api/revalidate)
@@ -25,9 +25,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function Page({ params }: { params: { slug: string } }) {
-  const topic = await getTopicBySlug("skill", params.slug);
-  if (!topic) notFound();
-  const [path, all] = await Promise.all([getTopicPath(topic.id), listTopics()]);
+  const data = await getTopicPageData("skill", params.slug);
+  if (!data) notFound();
+  const { topic, path, all } = data;
   const parent = all.find((t) => t.id === topic.parent_id) ?? null;
   const children = all.filter((t) => t.parent_id === topic.id);
   const related = all

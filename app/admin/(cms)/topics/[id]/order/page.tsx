@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import AdminNav from "@/components/admin/AdminNav";
 import OrderEditor from "@/components/admin/OrderEditor";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatLabel } from "@/lib/learning";
@@ -29,7 +28,6 @@ export default async function TopicPathOrderPage({ params }: { params: { id: str
 
   return (
     <>
-      <AdminNav />
       <main className="admin-main">
         <h1>Learning path · {topic.name}</h1>
         {rows.length === 0 ? (

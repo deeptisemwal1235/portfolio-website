@@ -1,4 +1,3 @@
-import AdminNav from "@/components/admin/AdminNav";
 import OrderEditor from "@/components/admin/OrderEditor";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -14,7 +13,6 @@ export default async function OrderPostsPage() {
 
   return (
     <>
-      <AdminNav />
       <main className="admin-main">
         <h1>Reorder analysis</h1>
         <OrderEditor

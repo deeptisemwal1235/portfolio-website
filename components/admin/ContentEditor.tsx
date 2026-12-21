@@ -275,7 +275,7 @@ export default function ContentEditor({
       // Clear the local draft now that the server has the canonical copy.
       try { window.localStorage.removeItem(draftKey); } catch {}
       setAutosavedAt(null);
-      await refreshSite();
+      await refreshSite({ type: kind === "posts" ? "post" : "project", slugs: [form.slug.trim(), ...(initial.slug && initial.slug !== form.slug.trim() ? [initial.slug] : [])] });
       toast.success("Saved — live site updated");
       router.push("/admin/dashboard");
       router.refresh();

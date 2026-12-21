@@ -269,3 +269,66 @@ export async function listAllTopicsForAdmin(): Promise<TopicRow[]> {
   if (error) { console.error("[db] listAllTopicsForAdmin:", error.message); return []; }
   return (data ?? []) as TopicRow[];
 }
+
+// ---------------------------------------------------------------------------
+// One-round-trip loaders. The content set is small, so pages fetch everything
+// they need in parallel and work out paths and related reading in memory,
+// instead of a chain of dependent queries.
+// ---------------------------------------------------------------------------
+
+type Link = { post_id: string; topic_id: string; position: number | null };
+
+async function listPostTopicLinks(): Promise<Link[]> {
+  const { data, error } = await anonClient().from("post_topics").select("post_id, topic_id, position");
+  if (error) { console.error("[db] listPostTopicLinks:", error.message); return []; }
+  return (data ?? []) as Link[];
+}
+
+function pathFor(topicId: string, posts: PostRow[], links: Link[]): PathPost[] {
+  const byId = new Map(posts.map((p) => [p.id, p]));
+  return links
+    .filter((l) => l.topic_id === topicId && byId.has(l.post_id))
+    .map((l) => ({ ...byId.get(l.post_id)!, position: l.position }))
+    .sort((a, b) => {
+      const pa = a.position ?? Number.MAX_SAFE_INTEGER;
+      const pb = b.position ?? Number.MAX_SAFE_INTEGER;
+      if (pa !== pb) return pa - pb;
+      return (a.published_at ?? a.created_at).localeCompare(b.published_at ?? b.created_at);
+    });
+}
+
+/** Everything an article page needs, in one parallel round trip. */
+export async function getArticlePageData(slug: string) {
+  const [posts, topics, links] = await Promise.all([getPublishedPosts(), listTopics(), listPostTopicLinks()]);
+  const post = posts.find((p) => p.slug === slug) ?? null;
+  if (!post) return null;
+  const topicById = new Map(topics.map((t) => [t.id, t]));
+  const postTopics = links
+    .filter((l) => l.post_id === post.id && topicById.has(l.topic_id))
+    .map((l) => ({ ...topicById.get(l.topic_id)!, position: l.position }))
+    .sort((a, b) => {
+      if (a.kind !== b.kind) return a.kind === "concept" ? -1 : 1;
+      return (a.display_order ?? 9999) - (b.display_order ?? 9999);
+    });
+  const primary = postTopics[0] ?? null;
+  const path = primary ? pathFor(primary.id, posts, links) : [];
+  const tags = new Set((post.tags ?? []).map((t) => t.toLowerCase()));
+  const related = posts
+    .filter((p) => p.slug !== slug)
+    .map((p) => ({
+      p,
+      score: (p.tags ?? []).filter((t) => tags.has(t.toLowerCase())).length * 2 + (post.category && p.category === post.category ? 1 : 0),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((s) => s.p);
+  return { post, topics: postTopics, primary, path, related };
+}
+
+/** Everything a concept or key-term page needs, in one parallel round trip. */
+export async function getTopicPageData(kind: TopicKind, slug: string) {
+  const [all, posts, links] = await Promise.all([listTopics(), getPublishedPosts(), listPostTopicLinks()]);
+  const topic = all.find((t) => t.kind === kind && t.slug === slug) ?? null;
+  if (!topic) return null;
+  return { topic, all, path: pathFor(topic.id, posts, links) };
+}

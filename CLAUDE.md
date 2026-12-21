@@ -648,7 +648,7 @@ Legend: **🔥** high-impact / do-soon · **📦** quality-of-life · **🌱** n
 - 🌱 "Duplicate post" button to clone a post as starter.
 
 ### Content (user tasks)
-- 🔥 **Real About page content** — replace the four placeholder Tiptap sections at `/admin/settings → About`.
+- ✅ ~~Real About page content~~ — done from LinkedIn (Session 14); now structured in `lib/content/about.ts` (Session 21).
 - 🔥 **At least one project cover image** uploaded — proves the upload flow works and looks great on social.
 - 📦 **Testimonials section** with 2-3 quotes from clients/professors. Trust signal.
 - 📦 Write the next 1–2 analysis posts through admin to validate the end-to-end author flow.
@@ -1068,4 +1068,24 @@ Scope: make the site fast to browse page to page. The CMS now covers content onl
 - **Pasting from Google Docs or Word:** `[1]`-style references and the footnote list at the bottom are turned into editor footnotes, and the pasted list and its divider are removed (`convertFootnotes` in `lib/cleanPaste.ts`). References and their back-links are told apart by direction: a reference points forward to its note. A reference pasted without its note keeps its number as plain text, and a toast asks for the note to be added.
 - **Public pages** (`lib/footnotes.ts` `withFootnotes`, run before `withHeadingIds` on article, project and admin preview pages): footnotes become numbered superscript links (hover shows the note) and a "Notes" list at the end, with ↩ links back and URLs as links. "Notes" also appears in the table of contents. Styles: `.fn-ref` and `.footnotes` in `globals.css`.
 - Verified locally: sanitizer keeps `data-note` and strips event handlers. Sample Docs and Word pastes convert with no stray divider. Inserting from the toolbar renumbers. The article page renders numbers, the Notes list and links. `tsc` and build pass.
+
+### Session 23 — 2026-12-21 — Speed: Mumbai region, admin, targeted refresh
+
+Diagnosis (measured from India): cached pages served from Vercel's Mumbai edge in 0.2–0.3s, but server code ran in Washington DC (`iad1`, Vercel's default) while Supabase is in Mumbai (`ap-south-1`). Any uncached page, and every admin click, crossed the world: about 0.25s India↔US, plus 0.2–0.25s per database query US↔Mumbai, plus cold starts. A one-query uncached render took 1–2.6s. Every admin save also purged the whole site's cache.
+
+- **`vercel.json` → `"regions": ["bom1"]`:** server functions now run in Mumbai, next to the database and the readers. Keep this in sync if Supabase ever moves.
+- **Admin:** pages moved into the route group `app/admin/(cms)/` (URLs unchanged). Its `layout.tsx` renders `AdminNav` once, so the menu stays put, and `loading.tsx` shows a skeleton on every click. `experimental.staleTimes` (dynamic 30s, static 300s) keeps visited pages in the browser, so switching back is instant; saves call `router.refresh()`, which clears it.
+- **Targeted refresh:** `refreshSite({ type: "post" | "project" | "topic", slugs })`. `/api/revalidate` marks stale only the pages that change can appear on, and returns the main ones; the admin's browser then requests those once, so they rebuild before a visitor arrives.
+- **One round trip per page:** `getArticlePageData()` and `getTopicPageData()` in `lib/db.ts` fetch posts, topics and post–topic links in parallel and work out paths and related reading in memory (was 3 dependent queries in a row). The old helpers `getRelatedPosts`, `getPostTopics` and `getTopicPath` are now unused.
+- **Uploads:** `lib/storage.ts` shrinks JPEG/PNG/WebP/AVIF over 300 KB to at most 2000px and WebP (quality 0.82) in the browser before upload.
+
+Verified locally: build green; article and topic pages render the same visible text as live; `/api/revalidate` without a session returns 401. Admin pages, the loading skeleton and upload compression could not be tried without Deepti's login.
+
+### Current state — 2026-12-21
+
+- Live: https://deepti-semwal.vercel.app. Server functions run in Mumbai (`bom1`), next to Supabase (`ap-south-1`).
+- **Where to edit what:** articles, research projects, Concepts/Key terms and messages live in the admin (Supabase). Homepage, About, footer, FAQ and services text lives in code (`lib/content/site.ts`, `lib/content/about.ts`): edit and push. Admin saves refresh the live pages through `/api/revalidate`.
+- **Not yet verified on the live site:** refresh-on-save after a real admin save, the forgot-password email, and a real Google Docs paste with footnotes. All wait on Deepti resetting her password and signing in.
+- **Deepti to review:** the concept overviews and key-term definitions written in Session 21 (edit in admin → Topics).
+- **Next ideas:** MCQ knowledge tests per topic; glossary hover-cards for key terms inside articles.
 

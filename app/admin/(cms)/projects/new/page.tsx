@@ -1,4 +1,3 @@
-import AdminNav from "@/components/admin/AdminNav";
 import ContentEditor from "@/components/admin/ContentEditor";
 import { listAllTags } from "@/lib/db";
 
@@ -8,7 +7,6 @@ export default async function NewProjectPage() {
   const knownTags = await listAllTags("projects");
   return (
     <>
-      <AdminNav />
       <main className="admin-main">
         <h1>New project</h1>
         <div className="subtitle">Create a project write-up</div>

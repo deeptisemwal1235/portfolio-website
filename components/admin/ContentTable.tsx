@@ -126,7 +126,7 @@ function RowMenu({ table, row }: { table: "posts" | "projects"; row: ContentRow 
       if (table === "posts" && next) {
         await sb.from("posts").update({ published_at: new Date().toISOString() }).eq("id", row.id).is("published_at", null);
       }
-      await refreshSite();
+      await refreshSite({ type: table === "posts" ? "post" : "project", slugs: [row.slug] });
       toast.success(next ? "Published — live site updated" : "Unpublished — now a draft");
       router.refresh();
     });
@@ -139,7 +139,7 @@ function RowMenu({ table, row }: { table: "posts" | "projects"; row: ContentRow 
       const sb = createSupabaseBrowserClient();
       const { error } = await sb.from(table).delete().eq("id", row.id);
       if (error) { toast.error(error.message); return; }
-      await refreshSite();
+      await refreshSite({ type: table === "posts" ? "post" : "project", slugs: [row.slug] });
       toast.success("Deleted");
       router.refresh();
     });

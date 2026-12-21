@@ -20,7 +20,7 @@ export default function DeleteRowButton({ table, id, label }: { table: "projects
         toast.error(error.message);
         return;
       }
-      await refreshSite();
+      await refreshSite({ type: table === "topics" ? "topic" : table === "posts" ? "post" : "project" });
       toast.success("Deleted");
       router.refresh();
     });

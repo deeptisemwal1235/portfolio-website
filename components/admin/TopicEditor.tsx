@@ -100,7 +100,7 @@ export default function TopicEditor({
         toast.error(error.message);
         return;
       }
-      await refreshSite();
+      await refreshSite({ type: "topic", slugs: [row.slug] });
       toast.success("Saved — live site updated");
       router.push("/admin/topics");
       router.refresh();

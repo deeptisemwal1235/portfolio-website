@@ -1,4 +1,3 @@
-import AdminNav from "@/components/admin/AdminNav";
 import MessagesList from "@/components/admin/MessagesList";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -25,7 +24,6 @@ export default async function MessagesPage() {
 
   return (
     <>
-      <AdminNav />
       <main className="admin-main">
         <h1>Messages</h1>
         <div className="subtitle">

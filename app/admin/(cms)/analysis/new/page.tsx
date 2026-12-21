@@ -1,4 +1,3 @@
-import AdminNav from "@/components/admin/AdminNav";
 import ContentEditor from "@/components/admin/ContentEditor";
 import { listAllTags, listAllTopicsForAdmin } from "@/lib/db";
 
@@ -8,7 +7,6 @@ export default async function NewArticlePage() {
   const [knownTags, topics] = await Promise.all([listAllTags("posts"), listAllTopicsForAdmin()]);
   return (
     <>
-      <AdminNav />
       <main className="admin-main">
         <h1>New article</h1>
         <div className="subtitle">Create a blog / analysis post</div>

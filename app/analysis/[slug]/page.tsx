@@ -10,7 +10,7 @@ import ArticleToc from "@/components/ArticleToc";
 import { withHeadingIds } from "@/lib/toc";
 import { withFootnotes } from "@/lib/footnotes";
 import { MarkRead } from "@/components/learn/ReadingProgress";
-import { getPostBySlug, listPublishedPostSlugs, formatPostDate, getRelatedPosts, getPostTopics, getTopicPath } from "@/lib/db";
+import { getPostBySlug, getArticlePageData, listPublishedPostSlugs, formatPostDate } from "@/lib/db";
 import { formatLabel, levelLabel, topicHref } from "@/lib/learning";
 import ShareButtons from "@/components/ShareButtons";
 import AuthorBio from "@/components/AuthorBio";
@@ -52,21 +52,15 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function AnalysisDetailPage({ params }: { params: { slug: string } }) {
-  const [p, settings] = await Promise.all([getPostBySlug(params.slug), getSettings()]);
-  if (!p) {
+  const settings = getSettings();
+  const data = await getArticlePageData(params.slug);
+  if (!data) {
     // A published item whose slug changed: send old links to the new address.
     const to = await findSlugRedirect(`/analysis/${params.slug}`);
     if (to) permanentRedirect(to);
     notFound();
   }
-  const [related, topics] = await Promise.all([
-    getRelatedPosts({ slug: p.slug, category: p.category, tags: p.tags }, 3),
-    getPostTopics(p.id),
-  ]);
-  // Primary topic = first concept (else first skill). Its learning path gives
-  // the back link and the previous / next article.
-  const primary = topics[0] ?? null;
-  const path = primary ? await getTopicPath(primary.id) : [];
+  const { post: p, related, topics, primary, path } = data;
   const idx = path.findIndex((x) => x.id === p.id);
   const prev = idx > 0 ? path[idx - 1] : null;
   const next = idx >= 0 && idx < path.length - 1 ? path[idx + 1] : null;
