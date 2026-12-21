@@ -41,6 +41,14 @@ export default async function Contact({ as = "h2" }: { as?: "h1" | "h2" }) {
                 <span className="value">{s.contact_response_time}</span>
               </div>
             )}
+            <div className="info-row contact-next">
+              <span className="label">What happens next</span>
+              <ol>
+                <li>Your note goes straight to Deepti’s inbox.</li>
+                <li>You get a personal reply by email, usually within 48 hours.</li>
+                <li>For research or advisory work, a short call to scope it comes next.</li>
+              </ol>
+            </div>
           </aside>
           <ContactForm />
         </div>

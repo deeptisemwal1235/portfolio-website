@@ -6,6 +6,7 @@ import { notify } from "@/lib/toast";
 export default function ContactForm() {
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ text: string; ok: boolean } | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,10 +31,9 @@ export default function ContactForm() {
           : "Could not send — please try again");
         throw new Error(msg);
       }
-      setStatus({ text: "✓ Message sent — Deepti will reply within 48 hrs", ok: true });
-      notify("success", "Message sent — reply within 48 hrs");
+      setStatus(null);
+      setSentTo(String(data.name).trim().split(/\s+/)[0] || "there");
       form.reset();
-      setTimeout(() => setStatus(null), 6000);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Could not send — please try again";
       setStatus({ text: `✕ ${msg}`, ok: false });
@@ -41,6 +41,17 @@ export default function ContactForm() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (sentTo) {
+    return (
+      <div className="contact-sent" role="status" aria-live="polite">
+        <span className="contact-sent-mark" aria-hidden="true">✓</span>
+        <h3>Thanks, {sentTo}. Your message is on its way.</h3>
+        <p>Deepti reads every message and usually replies within 48 hours, by email. If you don’t see a reply, check your spam folder.</p>
+        <button type="button" className="btn-link-light" onClick={() => setSentTo(null)}>Send another message</button>
+      </div>
+    );
   }
 
   return (
