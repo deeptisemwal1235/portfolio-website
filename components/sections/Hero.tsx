@@ -9,13 +9,12 @@ export default async function Hero() {
       <div className="container">
         <div className="hero-grid">
           <div className="hero-copy">
-            <span className="eyebrow reveal">{s.hero_eyebrow}</span>
+            <span className="eyebrow">{s.hero_eyebrow}</span>
             <h1
-              className="reveal"
               dangerouslySetInnerHTML={{ __html: s.hero_headline_html }}
             />
-            <p className="hero-lede reveal">{s.hero_bio}</p>
-            <div className="hero-actions reveal">
+            <p className="hero-lede">{s.hero_bio}</p>
+            <div className="hero-actions">
               {s.hero_cta_primary_label && (
                 <a className="btn btn-primary" href={s.hero_cta_primary_href || "#projects"}>
                   {s.hero_cta_primary_label}
@@ -27,13 +26,13 @@ export default async function Hero() {
                 </a>
               )}
             </div>
-            <div className="hero-meta reveal">
+            <div className="hero-meta">
               {s.hero_pill_1 && <PillFromString text={s.hero_pill_1} />}
               {s.hero_pill_2 && <PillFromString text={s.hero_pill_2} />}
               {s.hero_pill_3 && <PillFromString text={s.hero_pill_3} />}
             </div>
           </div>
-          <aside className="hero-aside reveal">
+          <aside className="hero-aside">
             <div className="hero-portrait" aria-label="Portrait of Deepti Semwal">
               <Image
                 src={s.hero_image_url}

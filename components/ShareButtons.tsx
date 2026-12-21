@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
+import { notify } from "@/lib/toast";
 
 export default function ShareButtons({ url, title }: { url: string; title: string }) {
   const [copied, setCopied] = useState(false);
@@ -15,10 +15,10 @@ export default function ShareButtons({ url, title }: { url: string; title: strin
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast.success("Link copied");
+      notify("success", "Link copied");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Could not copy");
+      notify("error", "Could not copy");
     }
   }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
+import { notify } from "@/lib/toast";
 
 export default function ContactForm() {
   const [submitting, setSubmitting] = useState(false);
@@ -13,7 +13,7 @@ export default function ContactForm() {
     const data = Object.fromEntries(new FormData(form).entries());
     if (!data.name || !data.email || !data.message) {
       setStatus({ text: "✕ Please fill in all required fields", ok: false });
-      toast.error("Please fill in all required fields");
+      notify("error", "Please fill in all required fields");
       return;
     }
     setSubmitting(true);
@@ -31,13 +31,13 @@ export default function ContactForm() {
         throw new Error(msg);
       }
       setStatus({ text: "✓ Message sent — Deepti will reply within 48 hrs", ok: true });
-      toast.success("Message sent — reply within 48 hrs");
+      notify("success", "Message sent — reply within 48 hrs");
       form.reset();
       setTimeout(() => setStatus(null), 6000);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Could not send — please try again";
       setStatus({ text: `✕ ${msg}`, ok: false });
-      toast.error(msg);
+      notify("error", msg);
     } finally {
       setSubmitting(false);
     }

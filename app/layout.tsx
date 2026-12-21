@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, DM_Sans, JetBrains_Mono } from "next/font/google";
-import { Toaster } from "sonner";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import NextTopLoader from "nextjs-toploader";
 import NavScroll from "@/components/ui/NavScroll";
 import SentryInit from "@/components/SentryInit";
+import LazyToaster from "@/components/LazyToaster";
 import "./globals.css";
 
 const serif = Instrument_Serif({
@@ -78,7 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">Skip to content</a>
         <NavScroll />
         {children}
-        <Toaster position="bottom-right" />
+        <LazyToaster />
         <SentryInit />
         <Analytics />
         <SpeedInsights />
